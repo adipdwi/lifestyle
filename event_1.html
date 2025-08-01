@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Event - IBL GO-PAY 2025</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+            colors: {
+              'primary-bg': '#031E2F', 'accent': '#0C36EE',
+              'text-primary': '#FFFFFF', 'text-secondary': '#E0E0E0',
+            },
+          }
+        }
+      }
+    </script>
+    <style>
+        body { background-color: #000000; }
+        
+        .hero-blur-effect {
+            position: relative;
+            isolation: isolate;
+            background-color: #031E2F;
+        }
+        .hero-blur-effect::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('img/main.png');
+            background-size: cover;
+            background-position: center;
+            filter: blur(16px);
+            transform: scale(1.0); 
+            z-index: -1;
+        }
+        
+        #sticky-detail-header {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        
+        .detail-tab.active {
+            color: #0C36EE; /* Warna 'accent' untuk teks */
+            border-color: #0C36EE; /* Warna 'accent' untuk border bawah */
+        }
+
+        #sticky-detail-header {
+        transition: all 0.3s ease-in-out;
+        }
+        .header-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-100%);
+        }
+        /* Tambahkan ini ke dalam tag <style> Anda */
+        .description-wrapper {
+            position: relative;
+            max-height: 5.5rem; /* Sesuaikan tinggi awal teks yang terlihat */
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+
+        .description-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3rem; /* Tinggi area gradien/fade */
+            /* Diubah agar gradien memudar ke warna biru muda, bukan putih */
+            background: linear-gradient(to bottom, rgba(239, 246, 255, 0), #eff6ff);
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .description-wrapper.expanded {
+            max-height: 500px; /* Tinggi maksimal saat teks terbuka penuh */
+        }
+
+        .description-wrapper.expanded::after {
+            opacity: 0;
+        }
+        .noselect {
+            -webkit-user-select: none; /* Safari */
+            -ms-user-select: none; /* IE 10+ */
+            user-select: none; /* Standard syntax */
+        }
+
+        /* Tambahkan ini ke dalam tag <style> Anda */
+        .timeline-item {
+            position: relative;
+            padding-left: 3.5rem; /* Memberi ruang untuk ikon dan garis */
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* Ini adalah garis yang menghubungkan setiap item */
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 1rem; /* Posisi horizontal garis (di tengah ikon w-8) */
+            top: 1rem;
+            bottom: -1rem; /* Jarak ke item selanjutnya (sesuaikan dengan space-y) */
+            width: 2px;
+            background-color: #e5e7eb; /* Warna bg-gray-200 */
+            z-index: 1;
+        }
+
+        /* PENTING: Sembunyikan garis pada item terakhir */
+        .timeline-item:last-child::before {
+            display: none;
+        }
+        #rundown-fade-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        #rundown-wrapper.is-expanded #rundown-fade-overlay {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* === KODE UNTUK PETIR DI TOMBOL CTA === */
+
+/* Wrapper untuk memposisikan ikon secara relatif terhadap tombol */
+.cta-button-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Gaya utama untuk ikon petir di CTA */
+.cta-petir-ikon {
+  --warna-petir-cta: #FFD700;
+  --warna-cahaya-cta: #FFB400;
+
+  position: absolute; /* Posisikan secara absolut terhadap wrapper */
+  top: 50%;
+  
+  width: 32px; /* Ukuran dibuat sedikit lebih besar agar terlihat */
+  height: 32px;
+  
+  filter: drop-shadow(0 0 4px var(--warna-cahaya-cta));
+  animation: denyut 1.5s infinite ease-in-out;
+  pointer-events: none; /* Agar tidak menghalangi klik tombol */
+}
+
+/* Posisi spesifik untuk ikon kiri */
+.cta-petir-ikon.kiri {
+  left: -12px; /* Letakkan sedikit di luar tombol sisi kiri */
+  transform: translateY(-50%);
+}
+
+/* Posisi spesifik untuk ikon kanan */
+.cta-petir-ikon.kanan {
+  right: -12px; /* Letakkan sedikit di luar tombol sisi kanan */
+  top: -12px;
+  transform: translateY(-50%) scaleX(-1); /* Balik horizontal */
+}
+
+/* Animasi denyut (bisa gunakan yang sudah ada jika namanya sama) */
+@keyframes denyut {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+}
+        
+    </style>
+</head>
+
+<body class="font-poppins">
+    <div class="max-w-[480px] mx-auto bg-white overflow-hidden">
+        
+        <div class="relative hero-blur-effect"> 
+            <div class="relative">
+                <div class="relative">
+                    <img src="img/main.png" alt="Banner Event IBL" class="w-full h-auto block"> 
+                    <div class="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+                        <a href="home.html" class="w-10 h-10 flex items-center justify-center bg-black/40 text-white rounded-full transition-all duration-200 hover:bg-black/60 active:scale-95"><i class="fas fa-chevron-left"></i></a>
+                        <button class="w-10 h-10 flex items-center justify-center bg-black/40 text-white rounded-full transition-all duration-200 hover:bg-black/60 active:scale-95"><i class="fas fa-share-alt"></i></button>
+                    </div>
+                    <div class="absolute top-4 left-4 right-16 flex justify-between items-center z-10">
+                        <a href="home.html" class="w-10 h-10 flex items-center justify-center bg-black/40 text-white rounded-full transition-all duration-200 hover:bg-black/60 active:scale-95"><i class="fas fa-chevron-left"></i></a>
+                        <button class="w-10 h-10 flex items-center justify-center bg-black/40 text-white rounded-full transition-all duration-200 hover:bg-black/60 active:scale-95"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+
+                <div class="relative bg-white rounded-xl shadow-lg p-5 mx-4 -mt-4 z-20">
+                    <span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">Event Olahraga</span>
+                    <h1 class="text-2xl font-bold text-gray-900">IBL GO-PAY 2025: TANGERANG HAWKS VS...</h1>
+                    <hr class="border-t border-gray-200 my-4">
+                    <div class="flex items-center gap-3">
+                        <img src="img/ad.png" alt="Logo Penyelenggara" class="w-8 h-8 rounded-full object-cover">
+                        <div>
+                            <p class="text-xs text-gray-500">Diselenggarakan oleh</p>
+                            <p class="text-sm font-medium text-gray-800">IBL Indonesia</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative z-10 text-white px-4 pb-4 pt-5">
+                    <div class="absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-black/70 to-transparent"></div>
+
+                    <!-- <div class="absolute top-5 right-4 z-20">
+                        <button class="w-10 h-10 flex items-center justify-center bg-black/40 text-white rounded-full transition-colors hover:bg-white/30 active:scale-95">
+                            <i class="fas fa-share-alt"></i>
+                        </button>
+                    </div> -->
+
+                    <div class="relative space-y-3 pb-4">
+                        <div class="text-sm font-medium pr-16">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-map-marker-alt w-4 text-center"></i>
+                                <span>De Tjolomadoe, Karanganyar</span>
+                            </div>
+                            <div class="flex items-center gap-3 mt-2">
+                                <i class="fas fa-calendar-alt w-4 text-center"></i>
+                                <span>11 April 2025</span>
+                            </div>
+                        </div>
+                        <div class="bg-black/40 backdrop-blur-sm rounded-xl p-3 shadow-lg">
+                            <p class="text-xs text-gray-300 mb-2">Harga mulai dari Rp200.000!</p>
+                            
+                            <div class="cta-button-wrapper">
+                                <img src="assets/orange_lightning.svg" alt="Petir" class="cta-petir-ikon kiri">
+
+                                <a href="ticket_1.html" class="block w-full bg-accent text-center font-bold py-2.5 rounded-lg text-sm transition hover:bg-blue-600 active:scale-95">
+                                    Beli tiket sekarang
+                                </a>
+
+                                <img src="assets/orange_lightning.svg" alt="Petir" class="cta-petir-ikon kanan">
+                            </div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- asas -->
+         <!-- rounded-t-2xl relative z-10 -mt-3 -->
+        <!-- Area Konten Putih (diberi ID untuk trigger) -->
+        <div id="white-content-area" class="bg-white text-gray-800 rounded-t-2xl relative z-10 -mt-3 pt-2 pb-28">
+            <div id="header-trigger"></div>
+            
+            <section id="detail" class="content-section p-5">
+                <h2 class="text-xl font-bold mb-4">Detail Event</h2>
+                
+                <div class="bg-blue-50 rounded-xl p-4">
+                
+                    <div id="description-wrapper" class="description-wrapper">
+                        <div class="prose max-w-none text-gray-600 space-y-4">
+                            <p>Bersiaplah untuk menyaksikan pertarungan sengit di lapangan! IBL GO-PAY 2025 kembali dengan pertandingan yang paling ditunggu-tunggu antara Tangerang Hawks melawan tim tamu yang tangguh.</p>
+                            <p>Pertandingan ini akan menjadi penentu penting dalam klasemen musim ini. Jangan lewatkan aksi-aksi memukau dari para pemain bintang dan dukung tim favoritmu langsung dari tribun!</p>
+                            <p>Pastikan Anda mendapatkan tiket lebih awal untuk memilih posisi menonton terbaik. Acara ini juga akan dimeriahkan oleh berbagai booth makanan dan merchandise eksklusif.</p>
+                        </div>
+                    </div>
+                    
+                    <button id="read-more-btn" class="text-accent font-semibold mt-3 text-sm">Baca Selengkapnya</button>
+
+                </div>
+            </section>
+            <div class="relative group">
+                <section id="lineup" class="content-section py-5 border-t">
+                    <div class="flex justify-between items-center mb-4 px-5">
+                        <h2 class="text-xl font-bold">Tim yang Bertanding</h2>
+                        <a href="#" id="see-all-lineup-btn" class="text-accent font-semibold text-sm">Lihat Semua &gt;</a>
+                    </div>
+                    
+                    <div id="lineup-carousel" class="flex gap-4 overflow-x-auto cursor-grab active:cursor-grabbing pb-4 px-5 noselect" style="scrollbar-width: none; -ms-overflow-style: none;">
+                            <a href="#" class="block flex-shrink-0 w-32 text-center">
+                            <img src="img/hawks_logo.png" alt="Tangerang Hawks" class="w-full h-32 object-contain rounded-lg bg-gray-100 p-2 pointer-events-none">
+                            <p class="mt-2 font-semibold text-sm">Tangerang Hawks</p>
+                        </a>
+                        <a href="#" class="block flex-shrink-0 w-32 text-center">
+                            <img src="img/kesatria_logo.png" alt="Kesatria BG" class="w-full h-32 object-contain rounded-lg bg-gray-100 p-2 pointer-events-none">
+                            <p class="mt-2 font-semibold text-sm">Kesatria BG</p>
+                        </a>
+                        <a href="#" class="block flex-shrink-0 w-32 text-center">
+                            <img src="img/pelita_logo.png" alt="Pelita Jaya" class="w-full h-32 object-contain rounded-lg bg-gray-100 p-2 pointer-events-none">
+                            <p class="mt-2 font-semibold text-sm">Pelita Jaya</p>
+                        </a>
+                        <a href="#" class="block flex-shrink-0 w-32 text-center">
+                            <img src="img/satria_muda_logo.png" alt="Satria Muda" class="w-full h-32 object-contain rounded-lg bg-gray-100 p-2 pointer-events-none">
+                            <p class="mt-2 font-semibold text-sm">Satria Muda</p>
+                        </a>
+                        </div>
+                </section>
+
+                <button id="lineup-prev" class="absolute top-1/2 -translate-y-1/2 left-3 z-10 w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-md text-gray-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300 disabled:opacity-0 disabled:cursor-not-allowed">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button id="lineup-next" class="absolute top-1/2 -translate-y-1/2 right-3 z-10 w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-md text-gray-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300 disabled:opacity-0 disabled:cursor-not-allowed">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+
+            <section id="rundown" class="content-section p-5 border-t">
+                <h2 class="text-lg font-bold mb-5">Jadwal Acara</h2>
+                
+                <div id="rundown-wrapper" class="relative">
+                    
+                    <div class="space-y-6">
+                        <div class="timeline-item">
+                            <div class="timeline-icon w-8 h-8 rounded-full bg-accent flex items-center justify-center ring-4 ring-white"><i class="fas fa-door-open text-white text-sm"></i></div>
+                            <div><p class="font-bold">18:00 WIB</p><p class="text-gray-600 text-sm">Pintu Dibuka</p></div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-icon w-8 h-8 rounded-full bg-accent flex items-center justify-center ring-4 ring-white"><i class="fas fa-basketball-ball text-white text-sm"></i></div>
+                            <div><p class="font-bold">19:00 WIB</p><p class="text-gray-600 text-sm">Pertandingan Dimulai</p></div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-icon w-8 h-8 rounded-full bg-accent flex items-center justify-center ring-4 ring-white"><i class="fas fa-music text-white text-sm"></i></div>
+                            <div><p class="font-bold">21:00 WIB</p><p class="text-gray-600 text-sm">Half-time Show</p></div>
+                        </div>
+
+                        <div class="rundown-extra-content hidden space-y-6">
+                            <div class="timeline-item">
+                                <div class="timeline-icon w-8 h-8 rounded-full bg-accent flex items-center justify-center ring-4 ring-white"><i class="fas fa-flag-checkered text-white text-sm"></i></div>
+                                <div><p class="font-bold">22:00 WIB</p><p class="text-gray-600 text-sm">Acara Selesai</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="rundown-fade-overlay" class="absolute -bottom-5 left-0 right-0 h-24 bg-gradient-to-t from-white via-white to-transparent flex items-end justify-center pt-12">
+                        <div id="show-more-rundown-btn" class="cursor-pointer text-accent font-semibold flex items-center justify-center gap-2">
+                            <span id="show-more-rundown-text">Lihat Jadwal Lengkap</span>
+                            <i id="show-more-rundown-icon" class="fas fa-chevron-down text-xs accordion-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+    <div class="mt-5 p-3 text-xs text-center text-gray-500 bg-gray-50 rounded-lg">
+        <p>*Jadwal bersifat tentatif dan dapat berubah sewaktu-waktu.</p>
+    </div>
+</section>
+
+            <section id="tiket" class="content-section px-5 pt-8 pb-5 border-t">
+                <h2 class="text-lg font-bold mb-5">Pilihan Tiket & Harga</h2>
+                <a href="#" class="block mb-5 rounded-lg overflow-hidden border"><img src="img/venue_layout.png" alt="Denah Lokasi Venue"></a>
+                
+                <div class="border rounded-lg">
+                    <div class="flex justify-between items-center px-4 py-3 bg-gray-50 rounded-t-lg">
+                        <span class="text-sm font-semibold text-gray-600">Kategori Tiket</span>
+                        <span class="text-sm font-semibold text-gray-600">Harga</span>
+                    </div>
+
+                    <div class="divide-y divide-gray-100">
+                        <div class="px-4 py-3 flex justify-between items-start">
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Tribun Atas</h3>
+                                <p class="text-xs text-gray-500 mt-1">Pemandangan seluruh lapangan dari atas.</p>
+                            </div>
+                            <div class="text-right flex-shrink-0 ml-4">
+                                <p class="font-bold text-gray-800">IDR 250.000</p>
+                                <span class="text-xs font-semibold text-green-600">Tersedia</span>
+                            </div>
+                        </div>
+
+                        <div class="px-4 py-3 flex justify-between items-start">
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Tribun Bawah</h3>
+                                <p class="text-xs text-gray-500 mt-1">Lebih dekat dengan aksi para pemain.</p>
+                            </div>
+                            <div class="text-right flex-shrink-0 ml-4">
+                                <p class="font-bold text-gray-800">IDR 450.000</p>
+                                <span class="text-xs font-semibold text-orange-500">Segera Habis</span>
+                            </div>
+                        </div>
+                        
+                        <div class="px-4 py-3 flex justify-between items-start">
+                            <div>
+                                <h3 class="font-semibold text-gray-900">VIP Silver</h3>
+                                <p class="text-xs text-gray-500 mt-1">Kursi premium dan merchandise eksklusif.</p>
+                            </div>
+                            <div class="text-right flex-shrink-0 ml-4">
+                                <p class="font-bold text-gray-800">IDR 1.200.000</p>
+                                <span class="text-xs font-semibold text-green-600">Tersedia</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-item-extra hidden px-4 py-3 flex justify-between items-start text-gray-400">
+                            <div>
+                                <h3 class="font-semibold">VIP Gold</h3>
+                                <p class="text-xs text-gray-500 mt-1">Akses lounge, merchandise, dan F&B.</p>
+                            </div>
+                            <div class="text-right flex-shrink-0 ml-4">
+                                <p class="font-bold">IDR 2.500.000</p>
+                                <span class="text-xs font-semibold">Habis Terjual</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="show-more-tickets-btn" class="border-t border-gray-100 p-3 text-center cursor-pointer text-accent font-semibold hover:bg-gray-50 flex items-center justify-center gap-2">
+                        <span id="show-more-tickets-text">Lihat selengkapnya</span>
+                        <i id="show-more-tickets-icon" class="fas fa-chevron-down text-xs accordion-icon"></i>
+                    </div>
+
+                    <div class="border-t border-gray-100 p-4 text-xs text-gray-500 bg-gray-50 rounded-b-lg">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Harga mungkin berbeda karena sudah termasuk pajak & biaya lainnya.
+                    </div>
+                </div>
+            </section>
+
+            <section id="lokasi" class="content-section p-5 border-t">
+                <h2 class="text-lg font-bold mb-5">Lokasi</h2>
+                
+                <div class="relative aspect-w-16 aspect-h-9 rounded-lg overflow-hidden border">
+                    
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3955.150418044503!2d110.7717223759425!3d-7.55839217462151!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a146145357cbf%3A0x6b638227a6c2f6d4!2sDe%20Tjolomadoe!5e0!3m2!1sen!2sid!4v1722029676356!5m2!1sen!2sid" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+                    <div class="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+
+                    <a href="https://maps.app.goo.gl/your-location-link" target="_blank" rel="noopener noreferrer" 
+                    class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 
+                            bg-white text-gray-800 font-semibold py-2 px-5 
+                            rounded-full shadow-lg transition-transform hover:scale-105 active:scale-100">
+                        Lihat di Maps
+                    </a>
+
+                </div>
+            </section>
+
+            <section id="info" class="content-section px-5 pt-1 border-t">
+                <div class="divide-y">
+                    <a href="#" class="flex justify-between items-center py-4">
+                        <div class="flex items-center gap-4"><i class="fas fa-file-contract text-gray-500 w-5 text-center"></i><span class="font-semibold">Syarat & Ketentuan</span></div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </a>
+                    <a href="#" class="flex justify-between items-center py-4">
+                        <div class="flex items-center gap-4"><i class="fab fa-instagram text-gray-500 w-5 text-center"></i><span class="font-semibold">Info Tambahan</span></div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <div id="sticky-detail-header" class="fixed top-0 left-0 right-0 max-w-[480px] mx-auto z-30 bg-white/90 backdrop-blur-md shadow-md header-hidden">
+        <div class="px-4 pt-3 pb-1">
+            <div class="flex justify-between items-center">
+                <a href="test.html" class="p-1 text-xl text-gray-600 rounded-full hover:bg-gray-100"><i class="fas fa-chevron-left"></i></a>
+                <img src="img/logo.png" style="width: 80px; height: auto;" alt="Logo">
+                <button class="p-1 text-xl text-gray-600 rounded-full hover:bg-gray-100"><i class="fas fa-share-alt"></i></button>
+            </div>
+            
+        </div>
+        <div class="relative pt-2">
+            <nav class="flex justify-around px-2 border-b">
+                 <a href="#tiket" class="detail-tab flex-1 text-center text-gray-500 no-underline pb-2 font-medium border-b-2 border-transparent" data-section="tiket">Tiket</a>
+                 <a href="#detail" class="detail-tab flex-1 text-center text-gray-500 no-underline pb-2 font-medium border-b-2 border-transparent" data-section="detail">Detail</a>
+                 <a href="#info" class="detail-tab flex-1 text-center text-gray-500 no-underline pb-2 font-medium border-b-2 border-transparent" data-section="info">Info</a>
+                 <a href="#lokasi" class="detail-tab flex-1 text-center text-gray-500 no-underline pb-2 font-medium border-b-2 border-transparent" data-section="lokasi">Lokasi</a>
+            </nav>
+        </div>
+    </div>
+
+  <script>
+    // Script JavaScript Anda sudah bagus dan tidak perlu diubah.
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const stickyHeader = document.getElementById('sticky-detail-header');
+        const stickyFooter = document.getElementById('sticky-cta-footer'); // <-- TAMBAHKAN INI
+        const headerTrigger = document.getElementById('header-trigger');
+
+        if (stickyHeader && headerTrigger && stickyFooter) { // <-- TAMBAHKAN stickyFooter
+            const observer = new IntersectionObserver(
+                ([entry]) => {
+                    if (!entry.isIntersecting) {
+                        // Tampilkan header dan footer
+                        stickyHeader.classList.remove('header-hidden');
+                        stickyFooter.classList.remove('footer-hidden'); // <-- TAMBAHKAN INI
+                    } else {
+                        // Sembunyikan header dan footer
+                        stickyHeader.classList.add('header-hidden');
+                        stickyFooter.classList.add('footer-hidden'); // <-- TAMBAHKAN INI
+                    }
+                }, 
+                { 
+                    root: null, 
+                    threshold: 0 
+                }
+            );
+            observer.observe(headerTrigger);
+        }
+       // GANTI SCRIPT "LIHAT SELENGKAPNYA" YANG LAMA DENGAN INI
+
+        // --- Fungsionalitas Toggle "Lihat Selengkapnya" untuk Tiket ---
+        const showMoreBtn = document.getElementById('show-more-tickets-btn');
+
+        if (showMoreBtn) {
+            const extraTickets = document.querySelectorAll('.ticket-item-extra');
+            const btnText = document.getElementById('show-more-tickets-text');
+            const btnIcon = document.getElementById('show-more-tickets-icon');
+
+            showMoreBtn.addEventListener('click', () => {
+                // Cek apakah tiket sedang tersembunyi atau tidak
+                const isHidden = extraTickets[0] && extraTickets[0].classList.contains('hidden');
+
+                extraTickets.forEach(ticket => {
+                    ticket.classList.toggle('hidden');
+                });
+
+                // Ubah teks dan ikon panah berdasarkan state
+                if (isHidden) {
+                    btnText.textContent = 'Tampilkan lebih sedikit';
+                    btnIcon.classList.remove('fa-chevron-down');
+                    btnIcon.classList.add('fa-chevron-up');
+                } else {
+                    btnText.textContent = 'Lihat selengkapnya';
+                    btnIcon.classList.remove('fa-chevron-up');
+                    btnIcon.classList.add('fa-chevron-down');
+                }
+            });
+        }
+        // GANTI SCRIPT RUNDOWN LAMA DENGAN INI
+
+        // --- Fungsionalitas Toggle "Lihat Selengkapnya" dengan Efek Fade untuk Rundown ---
+        const rundownWrapper = document.getElementById('rundown-wrapper');
+
+        if (rundownWrapper) {
+            const showMoreRundownBtn = document.getElementById('show-more-rundown-btn');
+            const rundownFadeOverlay = document.getElementById('rundown-fade-overlay'); // Ambil elemen overlay
+            const extraRundownContent = document.querySelector('.rundown-extra-content');
+            const btnText = document.getElementById('show-more-rundown-text');
+            const btnIcon = document.getElementById('show-more-rundown-icon');
+
+            showMoreRundownBtn.addEventListener('click', () => {
+                const isExpanded = rundownWrapper.classList.contains('is-expanded');
+
+                if (isExpanded) {
+                    // Logika untuk menyembunyikan (Tampilkan Lebih Sedikit)
+                    extraRundownContent.classList.add('hidden');
+                    rundownWrapper.classList.remove('is-expanded');
+                    btnText.textContent = 'Lihat Jadwal Lengkap';
+                    btnIcon.classList.remove('fa-chevron-up');
+                    btnIcon.classList.add('fa-chevron-down');
+                } else {
+                    // Logika untuk menampilkan (Lihat Jadwal Lengkap)
+                    extraRundownContent.classList.remove('hidden');
+                    rundownWrapper.classList.add('is-expanded');
+                    btnText.textContent = 'Tampilkan Lebih Sedikit';
+                    btnIcon.classList.remove('fa-chevron-down');
+                    btnIcon.classList.add('fa-chevron-up');
+                }
+            });
+
+            // [PENTING] Pindahkan tombol keluar dari overlay saat expanded
+            // agar tidak ikut menghilang
+            if (rundownFadeOverlay) {
+                // Ambil tombol itu sendiri dari dalam overlay
+                const buttonItself = rundownFadeOverlay.querySelector('#show-more-rundown-btn');
+                // Saat wrapper expanded, pindahkan tombol ke luar overlay
+                const observer = new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        if (mutation.attributeName === 'class') {
+                            if (rundownWrapper.classList.contains('is-expanded')) {
+                                rundownWrapper.appendChild(buttonItself);
+                            } else {
+                                rundownFadeOverlay.appendChild(buttonItself);
+                            }
+                        }
+                    });
+                });
+                observer.observe(rundownWrapper, { attributes: true });
+            }
+        }
+
+        // Letakkan di dalam <script> yang sudah ada, di dalam event DOMContentLoaded
+
+        // --- Fungsionalitas Tombol Panah Carousel ---
+        const lineupCarouselEl = document.getElementById('lineup-carousel');
+        const prevBtn = document.getElementById('lineup-prev');
+        const nextBtn = document.getElementById('lineup-next');
+
+        if (lineupCarouselEl && prevBtn && nextBtn) {
+            const updateButtonState = () => {
+                const scrollLeft = lineupCarouselEl.scrollLeft;
+                const maxScrollLeft = lineupCarouselEl.scrollWidth - lineupCarouselEl.clientWidth;
+                
+                prevBtn.disabled = scrollLeft <= 0;
+                nextBtn.disabled = scrollLeft >= maxScrollLeft -1; // -1 untuk toleransi
+            };
+
+            const scrollCarousel = (direction) => {
+                // Ambil lebar satu card + gap
+                const cardWidth = lineupCarouselEl.querySelector('a').offsetWidth;
+                const scrollAmount = (cardWidth + 16) * direction; // 16 adalah gap-4
+                
+                lineupCarouselEl.scrollBy({
+                    left: scrollAmount,
+                    behavior: 'smooth'
+                });
+            };
+
+            prevBtn.addEventListener('click', () => scrollCarousel(-1));
+            nextBtn.addEventListener('click', () => scrollCarousel(1));
+
+            // Update status tombol saat di-scroll manual atau di-drag
+            lineupCarouselEl.addEventListener('scroll', updateButtonState);
+            
+            // Panggil sekali di awal untuk set status tombol
+            // Diberi sedikit delay agar layout selesai di-render
+            setTimeout(updateButtonState, 500); 
+        }
+        // Ganti blok JavaScript untuk "Read More" yang lama dengan ini
+
+        const readMoreBtn = document.getElementById('read-more-btn');
+        const descriptionWrapper = document.getElementById('description-wrapper');
+
+        if (readMoreBtn && descriptionWrapper) {
+            readMoreBtn.addEventListener('click', function() {
+                const isExpanded = descriptionWrapper.classList.contains('expanded');
+                
+                if (isExpanded) {
+                    descriptionWrapper.classList.remove('expanded');
+                    this.textContent = 'Baca Selengkapnya';
+                } else {
+                    descriptionWrapper.classList.add('expanded');
+                    this.textContent = 'Tampilkan lebih sedikit';
+                }
+            });
+        }
+
+        const sections = document.querySelectorAll('.content-section');
+        const tabs = document.querySelectorAll('.detail-tab');
+        
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const sectionId = entry.target.id;
+                    tabs.forEach(tab => {
+                        tab.classList.toggle('active', tab.getAttribute('data-section') === sectionId);
+                    });
+                }
+            });
+        }, { rootMargin: '-20% 0px -80% 0px' });
+
+        sections.forEach(section => sectionObserver.observe(section));
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                if (targetSection) {
+                    const headerHeight = stickyHeader.offsetHeight;
+                    const targetPosition = targetSection.getBoundingClientRect().top + window.scrollY - headerHeight;
+                    window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+                }
+            });
+        });
+    });
+  </script>
+
+<style>
+    /* Tambahkan ini ke dalam tag <style> Anda */
+    #lineup-popup-container.popup-active #lineup-overlay {
+        opacity: 100;
+    }
+    #lineup-popup-container.popup-active #lineup-popup {
+        transform: translateY(0);
+    }
+    .custom-scrollbar::-webkit-scrollbar { display: none; } /* Sembunyikan scrollbar di dalam popup */
+    .custom-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+
+<div id="lineup-popup-container" class="hidden fixed inset-0 z-40">
+    <div id="lineup-overlay" class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"></div>
+
+    <div id="lineup-popup" class="absolute bottom-0 left-0 right-0 bg-white text-gray-800 rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-in-out flex flex-col max-h-[85vh] max-w-[480px] mx-auto">
+        <div class="w-full pt-3 pb-2 cursor-grab"><div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto"></div></div>
+
+        <div class="flex flex-col flex-1 overflow-hidden px-5 pb-5">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200">
+                <button id="close-lineup-btn" class="text-2xl text-gray-400 hover:text-gray-800"><i class="fas fa-times"></i></button>
+                <h2 class="text-lg font-semibold text-gray-900">Semua Tim yang Bertanding</h2>
+                <div class="w-8"></div> </div>
+
+            <div class="flex-1 overflow-y-auto pt-4 custom-scrollbar">
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <a href="#" class="block">
+                        <img src="img/hawks_logo.png" alt="Tangerang Hawks" class="w-full h-24 object-contain rounded-lg bg-gray-100 p-2">
+                        <p class="mt-2 font-semibold text-sm">Tangerang Hawks</p>
+                    </a>
+                    <a href="#" class="block">
+                        <img src="img/kesatria_logo.png" alt="Kesatria BG" class="w-full h-24 object-contain rounded-lg bg-gray-100 p-2">
+                        <p class="mt-2 font-semibold text-sm">Kesatria BG</p>
+                    </a>
+                    <a href="#" class="block">
+                        <img src="img/pelita_logo.png" alt="Pelita Jaya" class="w-full h-24 object-contain rounded-lg bg-gray-100 p-2">
+                        <p class="mt-2 font-semibold text-sm">Pelita Jaya</p>
+                    </a>
+                    <a href="#" class="block">
+                        <img src="img/satria_muda_logo.png" alt="Satria Muda" class="w-full h-24 object-contain rounded-lg bg-gray-100 p-2">
+                        <p class="mt-2 font-semibold text-sm">Satria Muda</p>
+                    </a>
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// GANTI LAGI SCRIPT POPUP LINEUP YANG LAMA DENGAN INI
+// --- Fungsionalitas Popup Lineup (FINAL dengan smooth drag-to-close) ---
+const seeAllLineupBtn = document.getElementById('see-all-lineup-btn');
+const lineupPopupContainer = document.getElementById('lineup-popup-container');
+const lineupPopup = document.getElementById('lineup-popup');
+const lineupOverlay = document.getElementById('lineup-overlay');
+const closeLineupBtn = document.getElementById('close-lineup-btn');
+
+function openLineupPopup() {
+    lineupPopupContainer.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+        lineupPopupContainer.classList.add('popup-active');
+    });
+}
+
+function closeLineupPopup() {
+    lineupPopupContainer.classList.remove('popup-active');
+    document.body.style.overflow = '';
+    setTimeout(() => {
+        lineupPopupContainer.classList.add('hidden');
+        // Pastikan transform di-reset setelah ditutup, untuk persiapan buka selanjutnya
+        lineupPopup.style.transition = '';
+        lineupPopup.style.transform = '';
+    }, 300);
+}
+
+// [DIPERBAIKI] Fungsi Drag-to-Close yang lebih mulus
+function enableSwipeToDismiss(popupEl, handleEl, closeFn) {
+    let isDragging = false, startY, currentY;
+
+    const dragStart = (e) => {
+        isDragging = true;
+        startY = e.touches ? e.touches[0].clientY : e.clientY;
+        popupEl.style.transition = 'none';
+    };
+
+    const dragMove = (e) => {
+        if (!isDragging) return;
+        currentY = e.touches ? e.touches[0].clientY : e.clientY;
+        let deltaY = currentY - startY;
+        if (deltaY < 0) deltaY = 0;
+        popupEl.style.transform = `translateY(${deltaY}px)`;
+    };
+
+    const dragEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        popupEl.style.transition = 'transform 0.3s ease-in-out';
+        const deltaY = currentY - startY;
+        const threshold = 100;
+
+        if (deltaY > threshold) {
+            closeFn(); // Panggil fungsi tutup yang sudah ada
+        } else {
+            popupEl.style.transform = 'translateY(0)'; // Kembalikan ke posisi semula
+        }
+    };
+
+    handleEl.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', dragMove);
+    document.addEventListener('mouseup', dragEnd);
+    document.addEventListener('mouseleave', dragEnd);
+    handleEl.addEventListener('touchstart', dragStart, { passive: true });
+    document.addEventListener('touchmove', dragMove, { passive: true });
+    document.addEventListener('touchend', dragEnd);
+}
+
+
+if (seeAllLineupBtn && lineupPopupContainer && closeLineupBtn && lineupOverlay) {
+    seeAllLineupBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openLineupPopup();
+    });
+    closeLineupBtn.addEventListener('click', closeLineupPopup);
+    lineupOverlay.addEventListener('click', closeLineupPopup);
+    enableSwipeToDismiss(lineupPopup, lineupPopup, closeLineupPopup);
+}
+</script>
+
+<div id="sticky-cta-footer" 
+     class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto z-30 p-3 
+            transition-all duration-300 ease-in-out footer-hidden
+            bg-white/90 backdrop-blur-md rounded-t-2xl shadow-[0_-5px_15px_-5px_rgba(0,0,0,0.2)] border-t border-gray-200/80">
+            
+    <div>
+        <p class="text-xs text-center text-gray-600 mb-2">
+            Tiket tersedia mulai dari IDR 250.000
+        </p>
+        <a href="ticket_1.html" 
+           class="block w-full bg-accent text-white text-center font-bold py-3 rounded-lg text-base
+                  transition-transform hover:scale-[1.02] active:scale-100">
+            Beli Tiket
+        </a>
+    </div>
+</div>
+<style>
+    .footer-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(100%); /* Untuk animasi muncul dari bawah */
+}
+
+</style>
+</body>
+</html>

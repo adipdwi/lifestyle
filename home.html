@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lifestyle Event (Final Version)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+            colors: {
+              'primary-bg': '#031E2F', 'secondary-bg': '#16213E', 'card-bg': '#2C3E50',
+              'accent': '#2CE1F1', 'text-primary': '#FFFFFF', 'text-secondary': '#E0E0E0',
+              'text-muted': '#457694','text-muted-light': '#B0B8C4', 'outline-color': '#1D4862', 'success': '#2ECC71',
+              'gradient-start': '#0A74FF','gradient-end': '#2CE1F1',
+              'card-glass-bg': '#092C42', // <-- Tambahkan warna ini
+            },
+            backdropBlur: {
+              sm: '4px',
+            },
+          }
+        }
+      }
+    </script>
+
+    <style type="text/tailwindcss">
+        /* Style Awal */
+        .main-tab.active { @apply text-accent border-accent; }
+        .filter-tab.active, .keyword-chip.active { @apply bg-gradient-to-tr from-gradient-start to-gradient-end text-text-primary border-0 font-semibold; }
+        .nav-item.active { @apply text-accent; }
+        .content-panel.active { @apply block; }
+        .carousel-nav { @apply absolute top-1/2 -translate-y-1/2 bg-black/40 text-white rounded-full w-9 h-9 text-base cursor-pointer z-20 opacity-0 transition-opacity group-hover:opacity-100; }
+        .carousel-nav.prev { @apply left-2.5; }
+        .carousel-nav.next { @apply right-2.5; }
+        .carousel-pagination { @apply absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-2 z-20; }
+        .pagination-dot { @apply w-2 h-2 rounded-full bg-white/50 cursor-pointer transition-all; }
+        .pagination-dot.active { @apply bg-white scale-125; }
+        .ad-card .carousel-nav { @apply w-7 h-7 text-sm; }
+        .ad-card .carousel-pagination { @apply bottom-2 gap-1.5; }
+        .ad-card .pagination-dot { @apply w-1.5 h-1.5; }
+
+        #filter-popup-container.popup-active #filter-overlay,
+        #search-popup-container.popup-active #search-overlay { @apply opacity-100; }
+        #filter-popup-container.popup-active #filter-popup,
+        #search-popup-container.popup-active #search-popup { @apply translate-y-0; }
+
+        /* Scrollbar Custom */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: transparent; border-radius: 10px; background-clip: padding-box; border: solid 2px transparent; }
+        .custom-scrollbar:hover::-webkit-scrollbar-thumb { background-color: #3A506B; }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            bottom: -3px; /* <-- Diubah ke bawah dan diberi jarak */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 3px;
+            background-color: #009DFF ;
+            border-radius: 9999px;
+            }
+                    
+        /* Padding Konten */
+        .content-area { padding-bottom: 96px; }
+
+        /* CSS Header Dinamis */
+        .header-transition { @apply transition-all duration-300 ease-in-out; }
+        .header-hidden { @apply opacity-0 pointer-events-none -translate-y-full; }
+        
+        #sticky-header {
+            @apply fixed top-0 left-0 right-0 max-w-[480px] mx-auto z-30; /* DIUBAH DARI Z-20 MENJADI Z-30 */
+            background-color: rgba(22, 33, 62, 0.8);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
+        /* === KODE BACKGROUND DINAMIS (FINAL) === */
+        
+        /* 1. Background utama halaman dibuat hitam pekat */
+        body {
+            background-color: #000000;
+        }
+
+        /* 2. Container untuk blob, memiliki gradien linear sebagai dasar */
+        .blobs-container {
+            background: linear-gradient(45deg, #000000, #043655);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Di belakang konten aplikasi */
+            overflow: hidden;
+        }
+
+        /* 3. Gaya dasar untuk setiap blob (liquid) */
+        .blob {
+            position: absolute;
+            opacity: 0.6;
+            filter: blur(60px);
+            -webkit-filter: blur(60px);
+        }
+
+        .blob-1 {
+            width: 350px;
+            height: 350px;
+            top: -200px;
+            right: -250px;
+            background-color: #10a5a7;
+            border-radius: 73% 27% 54% 46% / 51% 30% 70% 49%;
+            animation: animateLiquid 18s infinite ease-in-out alternate;
+        }
+        
+        .blob-2 {
+            width: 250px;
+            height: 250px;
+            top: 30%;
+            left: 20%;
+            background-color: #013993; /*3b82f6*/
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation: animateLiquid 15s infinite ease-in-out alternate-reverse;
+        }
+        .blob-3 {
+            width: 450px;
+            height: 450px;
+            top: 90%;
+            left: 20%;
+            background-color: #3eb0ae;
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation: animateLiquid 8s infinite ease-in-out alternate-reverse;
+        }
+
+        /* 4. Aturan animasi untuk pergerakan dan perubahan bentuk blob */
+        @keyframes animateLiquid {
+          0% {
+            transform: translate(0, 0) scale(1);
+            border-radius: 73% 27% 54% 46% / 51% 30% 70% 49%;
+          }
+          50% {
+            transform: translate(40px, -60px) scale(1.2);
+          }
+          100% {
+            transform: translate(0, 0) scale(1);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+          }
+        }
+
+        /*Glass effect*/
+        .fancy-border-effect {
+          position: relative; /* Diperlukan agar pseudo-element bisa diposisikan */
+        }
+
+        .fancy-border-effect::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            
+            /* Melapisi beberapa gradien untuk pantulan yang presisi */
+            background:
+                /* 1. Pantulan atas yang terang */
+                radial-gradient(ellipse 80% 90% at 10% -10%, #ffffff66, transparent 40%),
+                /* 2. Pantulan kanan (agak ke atas) */
+                radial-gradient(circle 200px at 100% 80%, #ffffff44, transparent 35%),
+                /* 3. Pantulan kiri (agak ke bawah) */
+                radial-gradient(circle 200px at -5% 60%, #ffffff44, transparent 35%);
+
+            -webkit-mask: 
+                linear-gradient(#fff 0 0) content-box, 
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+            }
+
+            /* Ganti @keyframes denyut yang lama dengan yang ini */
+
+            @keyframes fadeInOut {
+            0% {
+                opacity: 0; /* Mulai dari benar-benar transparan (kosong) */
+            }
+            50% {
+                opacity: 1; /* Muncul penuh di tengah durasi animasi */
+            }
+            100% {
+                opacity: 0; /* Kembali menghilang di akhir */
+            }
+            }
+            /* === KODE UNTUK DEKORASI PETIR BLUR === */
+
+            /* === KODE UNTUK DEKORASI PETIR BLUR (VERSI BARU) === */
+
+            .dekorasi-latar-belakang {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+            }
+
+            .dekorasi-latar-belakang img {
+            position: absolute;
+            filter: blur(8px); /* Tingkat blur bisa disesuaikan */
+            opacity: 1.0;       /* Opacity bisa disesuaikan */
+            }
+
+            /* --- Posisi, Skala, dan Rotasi Baru --- */
+
+            .decor-petir-biru {
+            width: 150px;
+            top: -40px;
+            left: 240px;
+            /* [UBAH] Ganti nama animasi dan durasinya */
+            animation: fadeInOut 8s infinite ease-in-out;
+            }
+
+            .decor-petir-tosca {
+            width: 220px;
+            top: 16px;
+            right: -50px;
+            /* [UBAH] Ganti nama animasi dan durasinya */
+            animation: fadeInOut 7s infinite ease-in-out;
+            }
+
+            .decor-petir-oranye {
+            width: 120px;
+            top: 450px;
+            left: -25px;
+            /* [UBAH] Ganti nama animasi dan durasinya */
+            animation: fadeInOut 6s infinite ease-in-out;
+            }
+    </style>
+</head>
+
+<body class="text-text-primary font-poppins">
+  <div class="max-w-[480px] mx-auto h-screen relative overflow-hidden flex flex-col">
+        <div class="blobs-container">
+              <div class="blob blob-1"></div>
+              <div class="blob blob-2"></div>
+              <div class="blob blob-3"></div>
+          </div>
+        <div id="sticky-header" class="header-transition header-hidden">
+            <div class="px-4 pt-4 pb-3 flex justify-between items-center">
+                <img src="img/logo.png" style="width: 110px; height: auto;" alt="Logo Lifestyle Event">
+                <div class="flex items-center gap-4">
+                    <button id="scrolled-search-btn" class="p-1 text-xl text-text-primary rounded-full transition-all duration-200 hover:bg-white/10 active:scale-90"><i class="fas fa-search"></i></button>
+                    <button id="scrolled-menu-btn" class="p-1 text-xl text-text-primary rounded-full transition-all duration-200 hover:bg-white/10 active:scale-90"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+            <div class="relative pt-2.5">
+                <nav class="main-tabs flex justify-around px-4">
+                    <a href="#" class="main-tab active text-text-muted-light no-underline no-underline pb-2 font-medium border-b-[3px] border-transparent transition-colors duration-200 hover:text-text-secondary" data-tab="event">Event</a>
+                    <a href="#" class="main-tab text-text-muted-light no-underline pb-2 font-medium border-b-[3px] border-transparent transition-colors duration-200 hover:text-text-secondary" data-tab="digital">Digital Products</a>
+                    <a href="#" class="main-tab text-text-muted-light no-underline pb-2 font-medium border-b-[3px] border-transparent transition-colors duration-200 hover:text-text-secondary" data-tab="merch">Merch</a>
+                    <a href="#" class="main-tab text-text-muted-light no-underline pb-2 font-medium border-b-[3px] border-transparent transition-colors duration-200 hover:text-text-secondary" data-tab="wishlist">Wishlist</a>
+                </nav>
+                <hr class="tab-separator border-0 h-px bg-outline-color mx-4 transition-opacity duration-300">
+            </div>
+        </div>
+        
+        <main class="content-area flex-1 overflow-y-auto custom-scrollbar z-10">
+            <div class="dekorasi-latar-belakang">
+                <img src="assets/blue_lightning.svg" alt="Dekorasi Petir Biru" class="decor-petir-biru">
+                <img src="assets/tosca_lightning.svg" alt="Dekorasi Petir Tosca" class="decor-petir-tosca">
+                <img src="assets/orange_lightning.svg" alt="Dekorasi Petir Oranye" class="decor-petir-oranye">
+            </div>
+            
+            <div id="initial-header" class="bg-transparent z-10">
+                <header class="flex justify-between items-center py-5 px-4">
+                    <img src="img/logo.png" style="width: 128px; height: auto;" alt="Logo Lifestyle Event">
+                    <button id="menuToggle" class="p-1 text-2xl rounded-full transition-all duration-200 hover:bg-white/10 active:scale-90"><i class="fas fa-bars"></i></button>
+                </header>
+                <section class="px-4 pb-4">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-text-muted-light"></i>
+                        <input type="text" id="main-search-bar" placeholder="Cari di lifestyle" class="w-full py-3 pr-4 pl-11 rounded-full bg-primary-bg/90 border border-outline-color placeholder:text-text-muted-light transition-all duration-200 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 cursor-pointer">
+                    </div>
+                </section>
+                <div id="main-tabs-container" class="relative pt-2.5">
+                    <nav class="main-tabs flex justify-around px-4">
+                         <a href="#" class="main-tab active text-text-muted-light no-underline pb-2 font-medium border-b-[3px] border-transparent transition-colors duration-200 hover:text-text-secondary" data-tab="event">Event</a>
+                         <a href="#" class="main-tab text-text-text-muted-light no-underline pb-2 font-medium border-b-[3px] border-transparent transition-colors duration-200 hover:text-text-secondary" data-tab="digital">Digital Products</a>
+                         <a href="#" class="main-tab text-text-text-muted-light no-underline pb-2 font-medium border-b-[3px] border-transparent transition-colors duration-200 hover:text-text-secondary" data-tab="merch">Merch</a>
+                         <a href="#" class="main-tab text-text=text-muted-light no-underline pb-2 font-medium border-b-[3px] border-transparent transition-colors duration-200 hover:text-text-secondary" data-tab="wishlist">Wishlist</a>
+                    </nav>
+                    <hr class="tab-separator border-0 h-px bg-outline-color mx-4 transition-opacity duration-300">
+                </div>
+            </div>
+
+            <section id="event-content" class="content-panel active">
+                <div class="filter-container flex items-center gap-2.5 py-2.5 transition-all duration-300 px-4">
+                    <button id="static-filter-btn" class="filter-tab flex-shrink-0 whitespace-nowrap py-2 px-4 border border-text-muted rounded-full text-text-muted bg-transparent cursor-pointer text-sm transition-all duration-200 hover:bg-outline-color hover:text-text-primary hover:border-text-secondary active:scale-95"><i class="fas fa-filter mr-1.5"></i> Filter</button>
+                    <div class="scrollable-filters flex-1 flex gap-2.5 overflow-x-auto cursor-grab select-none scroll-smooth pr-4 [&.active]:cursor-grabbing [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                        <button class="filter-tab active whitespace-nowrap py-2 px-[18px] border border-outline-color rounded-full text-text-muted bg-card-glass-bg/90 backdrop-blur-sm cursor-pointer text-sm transition-all duration-200 hover:bg-outline-color hover:text-text-primary hover:border-text-secondary active:scale-95">Rekomendasi</button>
+                        <button class="filter-tab whitespace-nowrap py-2 px-[18px] border border-outline-color rounded-full text-text-muted bg-card-glass-bg/90 backdrop-blur-sm cursor-pointer text-sm transition-all duration-200 hover:bg-outline-color hover:text-text-primary hover:border-text-secondary active:scale-95">Waktu Dekat</button>
+                        <button class="filter-tab whitespace-nowrap py-2 px-[18px] border border-outline-color rounded-full text-text-muted bg-card-glass-bg/90 backdrop-blur-sm cursor-pointer text-sm transition-all duration-200 hover:bg-outline-color hover:text-text-primary hover:border-text-secondary active:scale-95">Akan Datang</button>
+                    </div>
+                </div>
+
+                <div id="main-banner-container" class="carousel-wrapper group relative overflow-hidden rounded-lg mx-4 mt-1">
+                    <div class="carousel-track flex transition-transform duration-500 ease-in-out"></div>
+                </div>
+                <div class="p-5 pt-4">
+                    <h2 class="section-title text-xl font-semibold mb-2">Event Rekomendasi</h2>
+                    <hr class="border-t border-outline-color mb-4">
+                    <div class="event-grid grid grid-cols-2 gap-4 items-stretch">
+                        <div class="event-card ad-card bg-card-bg rounded-xl flex flex-col overflow-hidden">
+                            <div id="ad-card-container" class="carousel-wrapper group relative w-full flex-1">
+                                <div class="carousel-track flex h-full transition-transform duration-500 ease-in-out"></div>
+                                <span class="absolute top-2.5 left-2.5 bg-white/80 text-[#333] z-10 py-0.5 px-2 rounded-md text-[0.7rem] font-semibold">Ad</span>
+                            </div>
+                        </div>
+                        <a href="event_1.html" class="event-card-link block no-underline">
+                            <div class="event-card normal-card bg-card-glass-bg/80 backdrop-blur-sm rounded-xl flex flex-col overflow-hidden h-full transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] fancy-border-effect">
+                                <div class="card-image aspect-video"><img src="img/main.png" alt="IBL Gopay 2025" class="w-full h-full block object-cover"></div>
+                                <div class="card-content p-3 flex-grow flex flex-col">
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-map-marker-alt mr-1.5 text-text-muted mt-0.5"></i><span>De Tjolomadoe, Karanganyar, Jawa Tengah</span></div>
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-calendar-alt mr-1.5 text-text-muted mt-0.5"></i><span>11 Apr 2025</span></div>
+                                    <h3 class="card-title text-sm font-semibold mb-2.5 leading-snug line-clamp-2">IBL GOPAY 2025 : TANGERANG HAWKS VS...</h3>
+                                    <div class="card-price mt-auto"><span class="price-label text-xs text-text-muted-light block mb-0.5">Mulai Dari</span><span class="price-amount text-lg font-bold text-accent">Rp50.000</span></div>
+                                    <p class="card-availability text-xs text-success font-medium mt-2.5">Tersedia Sekarang</p>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" class="event-card-link block no-underline">
+                            <div class="event-card normal-card bg-card-glass-bg/80 backdrop-blur-sm rounded-xl flex flex-col overflow-hidden h-full transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] fancy-border-effect">
+                                <div class="card-image aspect-video"><img src="img/main2.png" alt="IBL Gopay 2025" class="w-full h-full block object-cover"></div>
+                                <div class="card-content p-3 flex-grow flex flex-col">
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-map-marker-alt mr-1.5 text-text-muted mt-0.5"></i><span>De Tjolomadoe, Karanganyar, Jawa Tengah</span></div>
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-calendar-alt mr-1.5 text-text-muted mt-0.5"></i><span>11 Apr 2025</span></div>
+                                    <h3 class="card-title text-sm font-semibold mb-2.5 leading-snug line-clamp-2">IBL GOPAY 2025 : TANGERANG HAWKS VS...</h3>
+                                    <div class="card-price mt-auto"><span class="price-label text-xs text-text-muted-light block mb-0.5">Mulai Dari</span><span class="price-amount text-lg font-bold text-accent">Rp50.000</span></div>
+                                    <p class="card-availability text-xs text-success font-medium mt-2.5">Tersedia Sekarang</p>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" class="event-card-link block no-underline">
+                            <div class="event-card normal-card bg-card-glass-bg/80 backdrop-blur-sm rounded-xl flex flex-col overflow-hidden h-full transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] fancy-border-effect">
+                                <div class="card-image aspect-video"><img src="img/main3.png" alt="IBL Gopay 2025" class="w-full h-full block object-cover"></div>
+                                <div class="card-content p-3 flex-grow flex flex-col">
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-map-marker-alt mr-1.5 text-text-muted mt-0.5"></i><span>De Tjolomadoe, Karanganyar, Jawa Tengah</span></div>
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-calendar-alt mr-1.5 text-text-muted mt-0.5"></i><span>11 Apr 2025</span></div>
+                                    <h3 class="card-title text-sm font-semibold mb-2.5 leading-snug line-clamp-2">IBL GOPAY 2025 : TANGERANG HAWKS VS...</h3>
+                                    <div class="card-price mt-auto"><span class="price-label text-xs text-text-muted-light block mb-0.5">Mulai Dari</span><span class="price-amount text-lg font-bold text-accent">Rp50.000</span></div>
+                                    <p class="card-availability text-xs text-success font-medium mt-2.5">Tersedia Sekarang</p>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" class="event-card-link block no-underline">
+                            <div class="event-card normal-card bg-card-glass-bg/90 backdrop-blur-sm rounded-xl flex flex-col overflow-hidden h-full transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] fancy-border-effect">
+                                <div class="card-image"><img src="img/main.png" alt="IBL Gopay 2025" class="w-full block"></div>
+                                <div class="card-content p-3 flex-grow flex flex-col">
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-map-marker-alt mr-1.5 text-text-muted mt-0.5"></i><span>De Tjolomadoe, Karanganyar, Jawa Tengah</span></div>
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-calendar-alt mr-1.5 text-text-muted mt-0.5"></i><span>11 Apr 2025</span></div>
+                                    <h3 class="card-title text-sm font-semibold mb-2.5 leading-snug line-clamp-2">IBL GOPAY 2025 : TANGERANG HAWKS VS...</h3>
+                                    <div class="card-price mt-auto"><span class="price-label text-xs text-text-muted-light block mb-0.5">Mulai Dari</span><span class="price-amount text-lg font-bold text-accent">Rp50.000</span></div>
+                                    <p class="card-availability text-xs text-success font-medium mt-2.5">Tersedia Sekarang</p>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" class="event-card-link block no-underline">
+                            <div class="event-card normal-card bg-card-glass-bg/90 backdrop-blur-sm rounded-xl flex flex-col overflow-hidden h-full transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] fancy-border-effect">
+                                <div class="card-image"><img src="img/main.png" alt="IBL Gopay 2025" class="w-full block"></div>
+                                <div class="card-content p-3 flex-grow flex flex-col">
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-map-marker-alt mr-1.5 text-text-muted mt-0.5"></i><span>De Tjolomadoe, Karanganyar, Jawa Tengah</span></div>
+                                    <div class="card-info text-xs text-text-secondary mb-2 flex items-start"><i class="fas fa-calendar-alt mr-1.5 text-text-muted mt-0.5"></i><span>11 Apr 2025</span></div>
+                                    <h3 class="card-title text-sm font-semibold mb-2.5 leading-snug line-clamp-2">IBL GOPAY 2025 : TANGERANG HAWKS VS...</h3>
+                                    <div class="card-price mt-auto"><span class="price-label text-xs text-text-muted-light block mb-0.5">Mulai Dari</span><span class="price-amount text-lg font-bold text-accent">Rp50.000</span></div>
+                                    <p class="card-availability text-xs text-success font-medium mt-2.5">Tersedia Sekarang</p>
+                                </div>
+                            </div>
+                        </a>
+                        
+                    </div>
+                </div>
+            </section>
+            <section id="digital-content" class="content-panel hidden p-5 h-full">
+                <div class="flex flex-col items-center justify-center h-full text-center text-text-muted -mt-16">
+                    <i class="fas fa-box-open text-5xl mb-4"></i>
+                    <h3 class="text-xl font-semibold text-text-secondary">Fitur Ini Belum Tersedia</h3>
+                    <p class="mt-1 max-w-xs">Kami sedang bekerja keras untuk menghadirkan produk digital terbaik untuk Anda. Nantikan segera!</p>
+                </div>
+            </section>
+
+            <section id="merch-content" class="content-panel hidden p-5 h-full">
+                <div class="flex flex-col items-center justify-center h-full text-center text-text-muted -mt-16">
+                    <i class="fas fa-tshirt text-5xl mb-4"></i>
+                    <h3 class="text-xl font-semibold text-text-secondary">Fitur Ini Belum Tersedia</h3>
+                    <p class="mt-1 max-w-xs">Merchandise eksklusif dari event favoritmu akan segera hadir di sini. Pantau terus!</p>
+                </div>
+            </section>
+
+            <section id="wishlist-content" class="content-panel hidden p-5 h-full">
+                <div class="flex flex-col items-center justify-center h-full text-center text-text-muted -mt-16">
+                    <i class="fas fa-heart text-5xl mb-4"></i>
+                    <h3 class="text-xl font-semibold text-text-secondary">Fitur Ini Belum Tersedia</h3>
+                    <p class="mt-1 max-w-xs">Simpan event dan produk yang kamu suka di sini untuk kemudahan akses nanti.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="fixed inset-x-0 bottom-0 max-w-[480px] mx-auto z-30
+               bg-primary-bg rounded-t-2xl shadow-[0_-5px_15px_-5px_rgba(0,0,0,0.2)]
+               flex justify-around items-center py-2">
+
+            <a href="#" class="nav-item active relative flex flex-col items-center justify-center gap-1 w-20 h-14
+                            text-text-muted no-underline text-xs
+                            transition-colors duration-200 hover:text-text-primary">
+                <i class="fas fa-home text-xl"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="#" class="nav-item relative flex flex-col items-center justify-center gap-1 w-20 h-14
+                            text-text-muted no-underline text-xs
+                            transition-colors duration-200 hover:text-text-primary">
+                <i class="fas fa-compass text-xl"></i>
+                <span>Explore</span>
+            </a>
+
+            <a href="#" class="nav-item relative flex flex-col items-center justify-center gap-1 w-20 h-14
+                            text-text-muted no-underline text-xs
+                            transition-colors duration-200 hover:text-text-primary">
+                <i class="fas fa-ticket-alt text-xl"></i>
+                <span>Tiket Saya</span>
+            </a>
+        </footer>
+
+        <div id="filter-popup-container" class="hidden fixed inset-0 z-40">
+            <div id="filter-overlay" class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"></div>
+            <div id="filter-popup" class="absolute bottom-0 left-0 right-0 bg-white text-gray-800 rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-in-out flex flex-col max-h-[85vh] max-w-[480px] mx-auto">
+                <div class="popup-drag-handle w-full pt-3 pb-2 cursor-grab"><div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto"></div></div>
+                <div class="flex flex-col flex-1 overflow-hidden px-5 pb-5">
+                    <div class="flex justify-between items-center pb-4 border-b border-gray-200">
+                        <button id="close-popup-btn" class="text-2xl text-gray-400 hover:text-gray-800"><i class="fas fa-times"></i></button>
+                        <h2 class="text-lg font-semibold text-gray-900">Urutkan & Filter</h2>
+                        <button class="text-base font-medium text-blue-500 hover:text-blue-700">Reset</button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto pt-4 custom-scrollbar">
+                        
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-3">Filter Dipilih</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <div class="inline-flex items-center bg-gray-100 text-gray-700 py-1.5 px-3 rounded-full text-sm">
+                                    <span>Semua Event</span><button class="ml-2 text-gray-400 hover:text-gray-700"><i class="fas fa-times text-xs"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-gray-200 my-5">
+
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-3">Urutkan</h3>
+                            <div class="flex flex-wrap gap-3">
+                                <button class="filter-tab active whitespace-nowrap py-2 px-4 border border-blue-500 bg-blue-500 text-white rounded-full text-sm transition-all">Terpopuler</button>
+                                <button class="filter-tab whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Tanggal Terdekat</button>
+                                <button class="filter-tab whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Harga Terendah</button>
+                                <button class="filter-tab whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Harga Tertinggi</button>
+                                <button class="filter-tab whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Terbaru</button>
+                            </div>
+                        </div>
+
+                        <hr class="border-gray-200 my-5">
+
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-3">Kategori</h3>
+                            <div class="space-y-3">
+                                <label class="flex items-center"><input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span class="flex items-center gap-3"><i class="fas fa-music text-blue-500 w-5 text-center"></i> Musik & Konser</span></label>
+                                <label class="flex items-center"><input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span class="flex items-center gap-3"><i class="fas fa-futbol text-blue-500 w-5 text-center"></i> Olahraga</span></label>
+                                <label class="flex items-center"><input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span class="flex items-center gap-3"><i class="fas fa-chalkboard-teacher text-blue-500 w-5 text-center"></i> Workshop & Kelas</span></label>
+                                <label class="flex items-center"><input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span class="flex items-center gap-3"><i class="fas fa-palette text-blue-500 w-5 text-center"></i> Pameran & Seni</span></label>
+                                <label class="flex items-center"><input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span class="flex items-center gap-3"><i class="fas fa-glass-cheers text-blue-500 w-5 text-center"></i> Festival</span></label>
+                            </div>
+                        </div>
+
+                        <hr class="border-gray-200 my-5">
+
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-3">Lokasi</h3>
+                            <div class="space-y-3">
+                                <button class="w-full text-left flex items-center gap-3 text-blue-500 font-medium p-2 rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-map-marker-alt w-5 text-center"></i>
+                                    <span>Gunakan Lokasi Saat Ini</span>
+                                </button>
+                                <div class="relative">
+                                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="text" placeholder="Pilih Kota" class="w-full py-2.5 pr-4 pl-11 rounded-lg border border-gray-300 placeholder:text-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-gray-200 my-5">
+
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-3">Tanggal</h3>
+                            <div class="flex flex-wrap gap-3 mb-3">
+                                <button class="filter-tab whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Hari Ini</button>
+                                <button class="filter-tab whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Besok</button>
+                                <button class="filter-tab whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Akhir Pekan Ini</button>
+                            </div>
+                            <button class="w-full text-left flex items-center gap-3 text-blue-500 font-medium p-2 rounded-lg hover:bg-blue-50">
+                                <i class="fas fa-calendar-alt w-5 text-center"></i>
+                                <span>Pilih Tanggal dari Kalender</span>
+                            </button>
+                        </div>
+
+                        <hr class="border-gray-200 my-5">
+
+                        <div>
+                             <h3 class="font-semibold text-gray-900 mb-3">Harga</h3>
+                             <div class="space-y-3">
+                                <label class="flex items-center"><input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span>Gratis</span></label>
+                                <label class="flex items-center"><input type="radio" name="price_range" class="h-5 w-5 border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span>Di bawah Rp 100.000</span></label>
+                                <label class="flex items-center"><input type="radio" name="price_range" class="h-5 w-5 border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span>Rp 100.000 - Rp 500.000</span></label>
+                                <label class="flex items-center"><input type="radio" name="price_range" class="h-5 w-5 border-gray-300 text-blue-500 focus:ring-blue-500 mr-3"><span>Di atas Rp 500.000</span></label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="pt-4 mt-auto"><button class="w-full bg-blue-500 text-white font-bold py-3 rounded-lg text-lg hover:bg-blue-600">Terapkan</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="search-popup-container" class="hidden fixed inset-0 z-50">
+            <div id="search-overlay" class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"></div>
+            <div id="search-popup" class="absolute top-[4%] bottom-0 left-0 right-0 bg-white text-gray-800 rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-in-out flex flex-col max-w-[480px] mx-auto">
+                <div class="popup-drag-handle w-full pt-3 pb-2 cursor-grab"><div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto"></div></div>
+                <div class="flex flex-col flex-1 overflow-hidden px-5 pb-5">
+                    <div class="flex items-center gap-4 pb-4">
+                        <button id="close-search-btn" class="text-2xl text-gray-400 hover:text-gray-800"><i class="fas fa-times"></i></button>
+                        <div class="relative flex-1">
+                            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="popup-search-input" placeholder="Apa yang kamu cari?" class="w-full py-3 pr-4 pl-11 rounded-full bg-gray-100 border border-gray-200 placeholder:text-gray-400 transition-all duration-200 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto custom-scrollbar">
+                        <div id="top-keywords-section">
+                            <div class="py-2">
+                                <div class="flex justify-between items-center mb-3"><h3 class="font-semibold text-gray-900">Kata Kunci Teratas</h3><button class="text-sm font-medium text-blue-500 hover:text-blue-700">Refresh</button></div>
+                                <div class="flex flex-wrap gap-3">
+                                    <a href="#" class="keyword-chip whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Pestapora 2025</a><a href="#" class="keyword-chip whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Ardan Senja Syahdu</a><a href="#" class="keyword-chip whitespace-nowrap py-2 px-4 border border-gray-300 rounded-full text-sm text-gray-600 transition-all hover:border-blue-500 hover:text-blue-500">Gelegar Musik</a>
+                                </div>
+                            </div>
+                            <hr class="border-gray-200 my-4">
+                        </div>
+                        
+                        <div id="search-result-header" class="hidden py-2 mb-4">
+                            <h3 class="font-semibold text-gray-800">Hasil pencarian untuk <span id="search-keyword-display" class="font-normal text-blue-500"></span></h3>
+                        </div>
+
+                        <div id="search-results-list" class="space-y-4">
+                            <a href="#" class="flex items-center gap-4 group"><img src="img/main.png" alt="Event Image" class="w-16 h-16 object-cover rounded-lg flex-shrink-0"><div class="flex-1"><h4 class="font-semibold text-gray-800 group-hover:text-blue-500 transition-colors">IBL GO-PAY 2025</h4><div class="text-xs text-gray-500 mt-1 flex items-center gap-2"><i class="fas fa-map-marker-alt"></i><span>De Tjolomadoe</span></div><div class="text-xs text-gray-500 mt-1 flex items-center gap-2"><i class="fas fa-calendar-alt"></i><span>11 Apr 2025</span></div></div></a>
+                            <a href="#" class="flex items-center gap-4 group"><img src="img/ad.png" alt="Event Image" class="w-16 h-16 object-cover rounded-lg flex-shrink-0"><div class="flex-1"><h4 class="font-semibold text-gray-800 group-hover:text-blue-500 transition-colors">Musikal Untuk Perempuan</h4><div class="text-xs text-gray-500 mt-1 flex items-center gap-2"><i class="fas fa-map-marker-alt"></i><span>Teater Salihara</span></div><div class="text-xs text-gray-500 mt-1 flex items-center gap-2"><i class="fas fa-calendar-alt"></i><span>26 Apr 2025</span></div></div></a>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- LOGIKA HEADER DINAMIS ---
+        const mainContentArea = document.querySelector('.content-area');
+        const initialHeader = document.getElementById('initial-header');
+        const stickyHeader = document.getElementById('sticky-header');
+
+        if (mainContentArea && initialHeader && stickyHeader) {
+            const initialHeaderHeight = initialHeader.offsetHeight;
+            mainContentArea.addEventListener('scroll', () => {
+                if (mainContentArea.scrollTop > initialHeaderHeight) { 
+                    stickyHeader.classList.remove('header-hidden');
+                } else {
+                    stickyHeader.classList.add('header-hidden');
+                }
+            });
+        }
+        
+        // --- LOGIKA CAROUSEL ---
+        const mainBannerImages = ['img/banner.png', 'img/banner.png', 'img/banner.png'];
+        const adCardImages = ['img/ad.png', 'img/ad.png'];
+        function setupCarousel(options) {
+            const container = document.getElementById(options.containerId); if (!container) return;
+            const track = container.querySelector('.carousel-track'); const images = options.images; if (!track || images.length === 0) return;
+            const slideBaseClass = 'carousel-slide flex-shrink-0 w-full'; const slideHeightClass = options.useNaturalHeight ? '' : 'h-full';
+            const slideClassName = `${slideBaseClass} ${slideHeightClass}`;
+            images.forEach(src => {
+                const slide = document.createElement('div');
+                slide.className = slideClassName.trim();
+                const link = document.createElement('a');
+                link.href = '#';
+                link.className = 'block w-full h-full';
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = 'w-full h-full object-cover';
+                img.setAttribute('draggable', false);
+                link.appendChild(img);
+                slide.appendChild(link);
+                track.appendChild(slide);
+            });
+            const slides = Array.from(track.children);
+            const prevButton = document.createElement('button'); prevButton.className = 'carousel-nav prev'; prevButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            const nextButton = document.createElement('button'); nextButton.className = 'carousel-nav next'; nextButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            const paginationContainer = document.createElement('div'); paginationContainer.className = 'carousel-pagination';
+            const dots = [];
+            slides.forEach((_, i) => { const dot = document.createElement('button'); dot.className = 'pagination-dot'; dot.addEventListener('click', () => { goToSlide(i); resetInterval(); }); paginationContainer.appendChild(dot); dots.push(dot); });
+            if (images.length > 1) { container.appendChild(prevButton); container.appendChild(nextButton); container.appendChild(paginationContainer); }
+            let currentIndex = 0, intervalId, isDragging = false, startPos = 0, currentTranslate = 0, prevTranslate = 0;
+            const getPositionX = e => e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+            const setSliderPosition = () => { track.style.transform = `translateX(${currentTranslate}px)`; };
+            const updateUI = () => { if (!slides.length) return; const slideWidth = slides[0].clientWidth; track.style.transform = `translateX(-${currentIndex * slideWidth}px)`; dots.forEach((dot, i) => dot.classList.toggle('active', i === currentIndex)); };
+            const goToSlide = (index) => { currentIndex = index; updateUI(); };
+            const shiftSlide = (dir) => { let newIndex = currentIndex + dir; if (newIndex < 0) { currentIndex = slides.length - 1; } else if (newIndex >= slides.length) { currentIndex = 0; } else { currentIndex = newIndex; } updateUI(); };
+            const startInterval = () => { if (!options.interval) return; intervalId = setInterval(() => shiftSlide(1), options.interval); };
+            const resetInterval = () => { if (!options.interval) return; clearInterval(intervalId); startInterval(); };
+            prevButton.addEventListener('click', () => { shiftSlide(-1); resetInterval(); });
+            nextButton.addEventListener('click', () => { shiftSlide(1); resetInterval(); });
+            slides.forEach((slide, index) => {
+                const dragStart = (e) => { isDragging = true; startPos = getPositionX(e); prevTranslate = -index * slides[0].clientWidth; track.classList.remove('duration-500', 'ease-in-out'); clearInterval(intervalId); };
+                const drag = (e) => { if (!isDragging) return; const currentPosition = getPositionX(e); currentTranslate = prevTranslate + currentPosition - startPos; setSliderPosition(); };
+                const dragEnd = () => { if (!isDragging) return; isDragging = false; const movedBy = currentTranslate - prevTranslate; track.classList.add('duration-500', 'ease-in-out'); if (movedBy < -50 && index < slides.length - 1) { goToSlide(index + 1); } else if (movedBy > 50 && index > 0) { goToSlide(index - 1); } else { updateUI(); } resetInterval(); };
+                slide.addEventListener('mousedown', dragStart); slide.addEventListener('touchstart', dragStart, { passive: true }); slide.addEventListener('mousemove', drag); slide.addEventListener('touchmove', drag, { passive: true }); slide.addEventListener('mouseup', dragEnd); slide.addEventListener('mouseleave', dragEnd); slide.addEventListener('touchend', dragEnd);
+            });
+            window.addEventListener('resize', updateUI); updateUI(); startInterval();
+        }
+        setupCarousel({ containerId: 'main-banner-container', images: mainBannerImages, interval: 5000 });
+        setupCarousel({ containerId: 'ad-card-container', images: adCardImages, interval: 7000 });
+
+        // --- LOGIKA TABS ---
+        const mainTabs = document.querySelectorAll('.main-tab');
+        const contentPanels = document.querySelectorAll('.content-panel');
+
+        mainTabs.forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetTabName = this.getAttribute('data-tab');
+
+                // 1. Perbarui status 'active' pada tombol tab di kedua header
+                const allTabs = document.querySelectorAll('.main-tab');
+                allTabs.forEach(t => {
+                    if (t.getAttribute('data-tab') === targetTabName) {
+                        t.classList.add('active');
+                    } else {
+                        t.classList.remove('active');
+                    }
+                });
+
+                // 2. Sembunyikan semua panel, lalu tampilkan panel yang ditargetkan
+                contentPanels.forEach(panel => {
+                    if (panel.id === targetTabName + '-content') {
+                        panel.classList.add('active');
+                        panel.classList.remove('hidden');
+                    } else {
+                        panel.classList.remove('active');
+                        panel.classList.add('hidden');
+                    }
+                });
+
+                // 3. Logika untuk elemen khusus tab "Event" (sudah benar)
+                const isEventTab = targetTabName === 'event';
+                const bannerWrapper = document.getElementById('main-banner-container');
+                const filterContainer = document.querySelector('.filter-container');
+                if (bannerWrapper) bannerWrapper.style.display = isEventTab ? 'block' : 'none';
+                if (filterContainer) filterContainer.style.display = isEventTab ? 'flex' : 'none';
+            });
+        });
+        
+        // --- LOGIKA FILTER HORIZONTAL ---
+        const categoryFilterTabs = document.querySelectorAll('.scrollable-filters .filter-tab');
+        const scrollableFilters = document.querySelector('.scrollable-filters');
+        categoryFilterTabs.forEach(tab => { tab.addEventListener('click', function() { categoryFilterTabs.forEach(item => item.classList.remove('active')); this.classList.add('active'); document.querySelector('.section-title').textContent = `Event ${this.textContent}`; }); });
+        if (scrollableFilters) { let isDown = false, startX, scrollLeft; scrollableFilters.addEventListener('mousedown', (e) => { isDown = true; scrollableFilters.classList.add('active'); startX = e.pageX - scrollableFilters.offsetLeft; scrollLeft = scrollableFilters.scrollLeft; }); const stopDrag = () => { isDown = false; scrollableFilters.classList.remove('active'); }; scrollableFilters.addEventListener('mouseleave', stopDrag); scrollableFilters.addEventListener('mouseup', stopDrag); scrollableFilters.addEventListener('mousemove', (e) => { if (!isDown) return; e.preventDefault(); const x = e.pageX - scrollableFilters.offsetLeft; const walk = x - startX; scrollableFilters.scrollLeft = scrollLeft - walk; }); }
+        
+        // --- LOGIKA SWIPE-TO-DISMISS POPUP ---
+        function enableSwipeToDismiss(popupEl, handleEl, closeFn) {
+            let isDragging = false, startY, startTransformY;
+            const threshold = 100;
+            const getTranslateY = (el) => {
+                try {
+                    const style = window.getComputedStyle(el);
+                    const matrix = new DOMMatrix(style.transform);
+                    return matrix.m42;
+                } catch (e) { return 0; }
+            };
+            const dragStart = (e) => {
+                if (e.target.closest('input, button, a, .keyword-chip, .filter-tab')) { return; }
+                isDragging = true;
+                handleEl.classList.add('cursor-grabbing');
+                popupEl.classList.add('cursor-grabbing');
+                startY = e.touches ? e.touches[0].clientY : e.clientY;
+                startTransformY = getTranslateY(popupEl);
+                popupEl.style.transition = 'none';
+                document.body.style.userSelect = 'none';
+            };
+            const dragMove = (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                const currentY = e.touches ? e.touches[0].clientY : e.clientY;
+                let deltaY = currentY - startY;
+                if (deltaY < 0) deltaY = 0;
+                popupEl.style.transform = `translateY(${startTransformY + deltaY}px)`;
+            };
+            const dragEnd = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                handleEl.classList.remove('cursor-grabbing');
+                popupEl.classList.remove('cursor-grabbing');
+                popupEl.style.transition = 'transform 0.3s ease-in-out';
+                document.body.style.userSelect = '';
+                const finalY = getTranslateY(popupEl);
+                if (finalY > threshold) {
+                    popupEl.style.transform = '';
+                    closeFn();
+                } else {
+                    popupEl.style.transform = 'translateY(0)';
+                }
+            };
+            popupEl.addEventListener('mousedown', dragStart);
+            document.addEventListener('mousemove', dragMove);
+            document.addEventListener('mouseup', dragEnd);
+            document.addEventListener('mouseleave', dragEnd);
+            popupEl.addEventListener('touchstart', dragStart, { passive: true });
+            document.addEventListener('touchmove', dragMove);
+            document.addEventListener('touchend', dragEnd);
+        }
+
+        // --- LOGIKA POPUP FILTER ---
+        const openFilterBtn = document.getElementById('static-filter-btn');
+        const filterPopupContainer = document.getElementById('filter-popup-container');
+        const filterPopup = document.getElementById('filter-popup');
+        const closePopupBtn = document.getElementById('close-popup-btn');
+        const filterOverlay = document.getElementById('filter-overlay');
+        function openFilterPopup() {
+          document.body.classList.add('overflow-hidden');
+          filterPopup.style.transform = '';
+          filterPopupContainer.classList.remove('hidden');
+          requestAnimationFrame(() => {
+              filterPopupContainer.classList.add('popup-active');
+          });
+        }
+        function closeFilterPopup() {
+            document.body.classList.remove('overflow-hidden');
+            filterPopupContainer.classList.remove('popup-active');
+            setTimeout(() => {
+                filterPopupContainer.classList.add('hidden');
+            }, 300);
+        }
+        if(openFilterBtn) openFilterBtn.addEventListener('click', (e) => { e.preventDefault(); openFilterPopup(); });
+        if(closePopupBtn) closePopupBtn.addEventListener('click', closeFilterPopup);
+        if(filterOverlay) filterOverlay.addEventListener('click', closeFilterPopup);
+        if(filterPopup) enableSwipeToDismiss(filterPopup, filterPopup.querySelector('.popup-drag-handle'), closeFilterPopup);
+
+        // --- LOGIKA POPUP PENCARIAN ---
+        const mainSearchBar = document.getElementById('main-search-bar');
+        const searchPopupContainer = document.getElementById('search-popup-container');
+        const searchPopup = document.getElementById('search-popup');
+        const popupSearchInput = document.getElementById('popup-search-input');
+        const closeSearchBtn = document.getElementById('close-search-btn');
+        const searchOverlay = document.getElementById('search-overlay');
+        const scrolledSearchBtn = document.getElementById('scrolled-search-btn');
+        function openSearchPopup() {
+          document.body.classList.add('overflow-hidden');
+          searchPopup.style.transform = '';
+          searchPopupContainer.classList.remove('hidden');
+          requestAnimationFrame(() => {
+              searchPopupContainer.classList.add('popup-active');
+          });
+          setTimeout(() => {
+              if (popupSearchInput) popupSearchInput.focus();
+          }, 100); 
+        }
+        function closeSearchPopup() {
+            document.body.classList.remove('overflow-hidden');
+            searchPopupContainer.classList.remove('popup-active');
+            if (popupSearchInput) popupSearchInput.blur();
+            setTimeout(() => {
+                searchPopupContainer.classList.add('hidden');
+            }, 300);
+        }
+        if(mainSearchBar) mainSearchBar.addEventListener('click', (e) => {
+            e.preventDefault();
+            openSearchPopup();
+            mainSearchBar.blur();
+        });
+        if(scrolledSearchBtn) {
+            scrolledSearchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                openSearchPopup();
+            });
+        }
+        if(closeSearchBtn) closeSearchBtn.addEventListener('click', closeSearchPopup);
+        if(searchOverlay) searchOverlay.addEventListener('click', closeSearchPopup);
+        if(searchPopup) enableSwipeToDismiss(searchPopup, searchPopup.querySelector('.popup-drag-handle'), closeSearchPopup);
+
+        // --- LOGIKA HASIL PENCARIAN ---
+        const topKeywordsSection = document.getElementById('top-keywords-section');
+        const searchResultHeader = document.getElementById('search-result-header');
+        const searchKeywordDisplay = document.getElementById('search-keyword-display');
+        if (popupSearchInput) {
+            popupSearchInput.addEventListener('input', (e) => {
+                const query = e.target.value.trim();
+                if (query) {
+                    searchKeywordDisplay.textContent = `"${query}"`;
+                    if(topKeywordsSection) topKeywordsSection.classList.add('hidden');
+                    if(searchResultHeader) searchResultHeader.classList.remove('hidden');
+                } else {
+                    if(topKeywordsSection) topKeywordsSection.classList.remove('hidden');
+                    if(searchResultHeader) searchResultHeader.classList.add('hidden');
+                }
+            });
+        }
+        
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Tiket - IBL GO-PAY 2025</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+            colors: {
+              'primary-bg': '#031E2F', 'accent': '#0C36EE',
+              'text-primary': '#FFFFFF', 'text-secondary': '#E0E0E0',
+            },
+          }
+        }
+      }
+    </script>
+    <style>
+        body { background-color: #000000; }
+        .ticket-item[data-sold-out="true"] .select-btn,
+        .ticket-item[data-sold-out="true"] .quantity-stepper {
+            pointer-events: none;
+        }
+        .accordion-icon {
+            transition: transform 0.3s ease-in-out;
+        }
+        .ticket-item.active {
+            border-color: #0C36EE;
+            background-color: #eef2ff;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transform: scale(1.02);
+            transition: all 0.2s ease-in-out;
+        }
+        #order-summary-popup-container.popup-active #order-summary-overlay {
+            opacity: 100;
+        }
+        #order-summary-popup-container.popup-active #order-summary-popup {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body class="font-poppins">
+    <div class="max-w-[480px] mx-auto bg-white min-h-screen">
+        
+        <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md shadow-sm">
+            <div class="p-3 flex items-center gap-3">
+                
+                <a href="event_1.html" class="flex-shrink-0 w-9 h-9 flex items-center justify-center text-lg text-gray-600 rounded-full hover:bg-gray-200 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+
+                <img src="img/main.png" alt="Event Thumbnail" class="w-12 h-12 object-cover rounded-md flex-shrink-0">
+
+                <div class="flex-1 overflow-hidden">
+                    <h1 class="font-bold text-base text-gray-900 truncate">IBL GO-PAY 2025</h1>
+                    <p class="text-xs text-gray-500 truncate">Tangerang Hawks vs. Kesatria BG</p>
+                </div>
+
+            </div>
+        </header>
+
+        <section class="p-4 bg-white">
+            <div class="flex items-center">
+                <div class="flex-1 flex flex-col items-center text-center">
+                    <div class="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center font-bold">1</div>
+                    <p class="text-xs font-bold text-accent mt-1">Pilih Tiket</p>
+                </div>
+                <div class="flex-1 h-0.5 bg-gray-200 -mb-5"></div>
+                <div class="flex-1 flex flex-col items-center text-center">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold">2</div>
+                    <p class="text-xs font-medium text-gray-400 mt-1">Isi Data</p>
+                </div>
+                <div class="flex-1 h-0.5 bg-gray-200 -mb-5"></div>
+                <div class="flex-1 flex flex-col items-center text-center">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold">3</div>
+                    <p class="text-xs font-medium text-gray-400 mt-1">Pembayaran</p>
+                </div>
+            </div>
+        </section>
+
+        <main class="pb-32 bg-gray-50">
+            <section id="promo-section" class="p-4">
+                <div class="relative bg-gradient-to-tr from-blue-50 to-indigo-100 border border-blue-200 rounded-lg p-4 text-center overflow-hidden">
+                    <i class="fas fa-bolt fa-fw fa-3x text-accent/10 absolute -top-2 -right-2"></i>
+                    <div class="relative">
+                        <h2 class="text-lg font-bold text-gray-800">Punya Kode Promo PLN Mobile?</h2>
+                        <p class="text-xs text-gray-600 mt-1 mb-3">Buka aplikasi PLN Mobile dan klaim voucher di menu 'Rewards' untuk mendapatkan diskon spesial!</p>
+
+                        <div id="voucher-input-form" class="hidden my-3">
+                            <div class="flex gap-2">
+                                <input type="text" id="voucher-input" placeholder="Masukkan kode voucher" class="flex-1 w-full text-center border-gray-300 rounded-md shadow-sm focus:ring-accent focus:border-accent">
+                                <button id="apply-voucher-btn" class="bg-accent text-white font-semibold px-4 rounded-md">Terapkan</button>
+                            </div>
+                            <p id="voucher-message" class="text-xs text-red-500 mt-1 h-4"></p> </div>
+
+                        <button id="show-voucher-input-btn" class="bg-accent/10 text-accent font-bold py-2 px-5 rounded-lg text-sm transition hover:bg-accent/20">
+                            <i class="fas fa-tag fa-fw mr-2"></i>Masukkan Kode Promo
+                        </button>
+                        
+                        <div id="voucher-success-message" class="hidden text-center">
+                            <div class="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto">
+                                <i class="fas fa-check fa-fw fa-lg"></i>
+                            </div>
+                            <h3 class="font-semibold text-green-700 mt-2">Diskon Berhasil Diterapkan!</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="p-4 space-y-3">
+                <div class="ticket-item bg-white border rounded-lg overflow-hidden" data-id="tribun-atas-1" data-price="250000" data-name="Tribun Atas">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg text-gray-900">Tribun Atas</h3>
+                        <div class="flex justify-between items-start mt-1">
+                            <p class="text-xs text-gray-500">Pemandangan seluruh lapangan dari atas.</p>
+                            <div class="discount-badge-container"></div>
+                        </div>
+                        <hr class="my-3">
+                        <div class="flex justify-between items-center">
+                            <div class="price-display">
+                                <p class="original-price hidden text-sm text-gray-400 line-through">IDR 250.000</p>
+                                <p class="current-price font-bold text-lg text-gray-800">IDR 250.000</p>
+                            </div>
+                            <div class="relative w-28 h-9">
+                                <button class="select-btn absolute inset-0 w-full h-full bg-accent/10 text-accent font-bold rounded-md">Pilih</button>
+                                <div class="quantity-stepper hidden absolute inset-0 w-full h-full flex justify-between items-center bg-gray-100 rounded-md">
+                                    <button class="decrease w-9 h-9 font-bold text-lg">-</button>
+                                    <span class="quantity-value font-bold">0</span>
+                                    <button class="increase w-9 h-9 font-bold text-lg">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 text-blue-700 text-xs font-medium p-2 text-center">
+                        Penjualan akan berakhir pada 07 Agustus 23.59 WIB
+                    </div>
+                </div>
+                <div class="ticket-item bg-white border rounded-lg overflow-hidden" data-id="tribun-bawah-1" data-price="450000" data-name="Tribun Bawah">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg text-gray-900">Tribun Bawah</h3>
+                        <div class="mt-2 space-y-1.5 text-xs text-gray-500">
+                            <div class="flex items-center gap-2"><i class="fas fa-ban w-4 text-center"></i><span>Tidak bisa refund</span></div>
+                            <div class="flex items-center gap-2"><i class="fas fa-chair w-4 text-center"></i><span>Pilih Kursi</span></div>
+                        </div>
+                        <div class="text-xs text-accent font-semibold mt-2 cursor-pointer more-details-btn">
+                            <span>Lebih banyak</span>
+                            <i class="fas fa-chevron-down accordion-icon text-xs ml-1"></i>
+                        </div>
+                        <div class="more-details-content hidden mt-2 text-xs text-gray-500">
+                            <p>Harga belum termasuk pajak dan biaya platform.</p>
+                        </div>
+                        <hr class="my-3">
+                        <div class="flex justify-between items-center">
+                            <p class="font-bold text-lg text-gray-800">IDR 450.000</p>
+                            <div class="relative w-28 h-9">
+                                <button class="select-btn absolute inset-0 w-full h-full bg-accent/10 text-accent font-bold rounded-md">Pilih</button>
+                                <div class="quantity-stepper hidden absolute inset-0 w-full h-full flex justify-between items-center bg-white-bg rounded-md">
+                                    <button class="decrease w-9 h-9 font-bold text-lg">-</button>
+                                    <span class="quantity-value font-bold">0</span>
+                                    <button class="increase w-9 h-9 font-bold text-lg">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 text-blue-700 text-xs font-medium p-2 text-center">
+                        Penjualan akan berakhir pada 07 Agustus 23.59 WIB
+                    </div>
+                </div>
+                 <div class="ticket-item bg-white border rounded-lg overflow-hidden" data-id="tribun-bawah-2" data-price="450000" data-name="Tribun Bawah">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg text-gray-900">Tribun Bawah</h3>
+                        <div class="mt-2 space-y-1.5 text-xs text-gray-500">
+                            <div class="flex items-center gap-2"><i class="fas fa-ban w-4 text-center"></i><span>Tidak bisa refund</span></div>
+                            <div class="flex items-center gap-2"><i class="fas fa-chair w-4 text-center"></i><span>Pilih Kursi</span></div>
+                        </div>
+                        <div class="text-xs text-accent font-semibold mt-2 cursor-pointer more-details-btn">
+                            <span>Lebih banyak</span>
+                            <i class="fas fa-chevron-down accordion-icon text-xs ml-1"></i>
+                        </div>
+                        <div class="more-details-content hidden mt-2 text-xs text-gray-500">
+                            <p>Harga belum termasuk pajak dan biaya platform.</p>
+                        </div>
+                        <hr class="my-3">
+                        <div class="flex justify-between items-center">
+                            <p class="font-bold text-lg text-gray-800">IDR 450.000</p>
+                            <div class="relative w-28 h-9">
+                                <button class="select-btn absolute inset-0 w-full h-full bg-accent/10 text-accent font-bold rounded-md">Pilih</button>
+                                <div class="quantity-stepper hidden absolute inset-0 w-full h-full flex justify-between items-center bg-white-bg rounded-md">
+                                    <button class="decrease w-9 h-9 font-bold text-lg">-</button>
+                                    <span class="quantity-value font-bold">0</span>
+                                    <button class="increase w-9 h-9 font-bold text-lg">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 text-blue-700 text-xs font-medium p-2 text-center">
+                        Penjualan akan berakhir pada 07 Agustus 23.59 WIB
+                    </div>
+                </div>
+                 <div class="ticket-item bg-white border rounded-lg overflow-hidden" data-id="tribun-bawah-3" data-price="450000" data-name="Tribun Bawah">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg text-gray-900">Tribun Bawah</h3>
+                        <div class="mt-2 space-y-1.5 text-xs text-gray-500">
+                            <div class="flex items-center gap-2"><i class="fas fa-ban w-4 text-center"></i><span>Tidak bisa refund</span></div>
+                            <div class="flex items-center gap-2"><i class="fas fa-chair w-4 text-center"></i><span>Pilih Kursi</span></div>
+                        </div>
+                        <div class="text-xs text-accent font-semibold mt-2 cursor-pointer more-details-btn">
+                            <span>Lebih banyak</span>
+                            <i class="fas fa-chevron-down accordion-icon text-xs ml-1"></i>
+                        </div>
+                        <div class="more-details-content hidden mt-2 text-xs text-gray-500">
+                            <p>Harga belum termasuk pajak dan biaya platform.</p>
+                        </div>
+                        <hr class="my-3">
+                        <div class="flex justify-between items-center">
+                            <p class="font-bold text-lg text-gray-800">IDR 450.000</p>
+                            <div class="relative w-28 h-9">
+                                <button class="select-btn absolute inset-0 w-full h-full bg-accent/10 text-accent font-bold rounded-md">Pilih</button>
+                                <div class="quantity-stepper hidden absolute inset-0 w-full h-full flex justify-between items-center bg-white-bg rounded-md">
+                                    <button class="decrease w-9 h-9 font-bold text-lg">-</button>
+                                    <span class="quantity-value font-bold">0</span>
+                                    <button class="increase w-9 h-9 font-bold text-lg">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 text-blue-700 text-xs font-medium p-2 text-center">
+                        Penjualan akan berakhir pada 07 Agustus 23.59 WIB
+                    </div>
+                </div>
+                
+
+                <div class="ticket-item bg-white border rounded-lg overflow-hidden" data-price="1200000" data-name="VIP Silver" data-sold-out="true">
+                    <div class="p-4 text-gray-400">
+                        <h3 class="font-semibold text-lg">VIP Silver</h3>
+                        <div class="mt-2 space-y-1.5 text-xs">
+                           <div class="flex items-center gap-2"><i class="fas fa-ban w-4 text-center"></i><span>Tidak bisa refund</span></div>
+                           <div class="flex items-center gap-2"><i class="fas fa-chair w-4 text-center"></i><span>Pilih Kursi</span></div>
+                        </div>
+                         <div class="text-xs text-gray-400 font-semibold mt-2">
+                            <span>Lebih banyak</span>
+                            <i class="fas fa-chevron-down accordion-icon text-xs ml-1"></i>
+                        </div>
+                        <hr class="my-3">
+                        <div class="flex justify-between items-center">
+                            <p class="font-bold text-lg">IDR 1.200.000</p>
+                            <button class="w-28 h-9 bg-gray-200 text-gray-500 font-bold rounded-md">Pilih</button>
+                        </div>
+                    </div>
+                    <div class="bg-gray-200 text-gray-600 text-xs font-medium p-2 text-center">
+                        Terjual habis
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <footer id="cta-footer" 
+            class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto z-30 p-3 
+            transition-all duration-300 ease-in-out footer-hidden
+            bg-white/90 backdrop-blur-md rounded-t-2xl shadow-[0_-5px_15px_-5px_rgba(0,0,0,0.2)] border-t border-gray-200/80">
+
+            <div id="open-summary-btn" class="p-3 flex justify-between items-center cursor-pointer">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                        <p class="text-sm text-gray-400">Jumlah (<span id="total-tickets">0</span> Tiket)</p>
+                        <i id="summary-arrow-icon" class="fas fa-chevron-up text-xs text-gray-400 accordion-icon"></i>
+                    </div>
+                    <p id="total-price" class="font-bold text-lg text-accent">IDR 0</p>
+                </div>
+                <a id="continue-btn" href="data_pemesanan.html" class="block bg-accent text-white text-center font-semibold py-3 px-6 rounded-lg transition-opacity opacity-50 cursor-not-allowed">
+                    Lanjutkan
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <div id="order-summary-popup-container" class="hidden fixed inset-0 z-40">
+        <div id="order-summary-overlay" class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"></div>
+        <div id="order-summary-popup" class="absolute bottom-0 left-0 right-0 bg-white text-gray-800 rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-in-out flex flex-col max-h-[60vh] max-w-[480px] mx-auto">
+            <div class="flex justify-between items-center p-4 border-b">
+                <button id="close-summary-btn" class="text-2xl text-gray-400 hover:text-gray-800" aria-label="Tutup Rincian Pesanan"><i class="fas fa-times"></i></button>
+                <h2 class="text-lg font-semibold text-gray-900">Rincian Pesanan</h2>
+                <div class="w-8"></div> </div>
+            
+            <div class="flex-1 overflow-y-auto p-4">
+                <div id="summary-items-list" class="divide-y divide-gray-200">
+                    <p class="text-center text-gray-500 py-4">Anda belum memilih tiket.</p>
+                </div>
+            </div>
+            
+            <div class="p-4 border-t bg-gray-50">
+                 <div class="flex justify-between items-center">
+                    <span class="font-semibold text-gray-800">Subtotal</span>
+                    <span id="summary-subtotal" class="font-bold text-lg text-accent">IDR 0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script>
+        document.addEventListener('DOMContentLoaded', function() {
+        // --- KUMPULAN SEMUA ELEMEN ---
+        const ticketItems = document.querySelectorAll('.ticket-item');
+        const totalTicketsEl = document.getElementById('total-tickets');
+        const totalPriceEl = document.getElementById('total-price');
+        const continueBtn = document.getElementById('continue-btn');
+        const openSummaryBtn = document.getElementById('open-summary-btn');
+        const summaryPopupContainer = document.getElementById('order-summary-popup-container');
+        const summaryOverlay = document.getElementById('order-summary-overlay');
+        const closeSummaryBtn = document.getElementById('close-summary-btn');
+        const summaryItemsList = document.getElementById('summary-items-list');
+        const summarySubtotal = document.getElementById('summary-subtotal');
+        const summaryArrowIcon = document.getElementById('summary-arrow-icon');
+        const showVoucherInputBtn = document.getElementById('show-voucher-input-btn');
+        const voucherInputForm = document.getElementById('voucher-input-form');
+        const applyVoucherBtn = document.getElementById('apply-voucher-btn');
+        const voucherInput = document.getElementById('voucher-input');
+        const voucherMessage = document.getElementById('voucher-message');
+        const voucherSuccessMessage = document.getElementById('voucher-success-message');
+
+        // --- STATE & FUNGSI HELPER ---
+        let order = {};
+        let activeDiscount = null; 
+        const formatCurrency = (amount) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+
+        // [STATE PERSISTENCE] Ambil data dari sessionStorage saat halaman dimuat
+        const savedDiscount = sessionStorage.getItem('activeDiscount');
+        if (savedDiscount) {
+            activeDiscount = JSON.parse(savedDiscount);
+            if(showVoucherInputBtn) {
+                showVoucherInputBtn.classList.add('hidden');
+                voucherInputForm.classList.add('hidden');
+                voucherSuccessMessage.classList.remove('hidden');
+            }
+        }
+        const savedOrder = sessionStorage.getItem('ticketOrder');
+        if (savedOrder) {
+            order = JSON.parse(savedOrder);
+        }
+        
+        // --- FUNGSI UTAMA ---
+        // GANTI FUNGSI updateUI LAMA DENGAN INI
+        const updateUI = () => {
+            let totalTickets = 0, totalPrice = 0, orderForSummary = {};
+
+            ticketItems.forEach(item => {
+                const itemId = item.dataset.id;
+                let price = parseInt(item.dataset.price);
+                const name = item.dataset.name;
+                const quantity = order[itemId] || 0;
+                
+                item.classList.toggle('active', quantity > 0);
+                
+                const originalPriceEl = item.querySelector('.original-price');
+                const currentPriceEl = item.querySelector('.current-price');
+                const discountBadgeContainer = item.querySelector('.discount-badge-container');
+
+                let finalPrice = price;
+                if(originalPriceEl && currentPriceEl) {
+                    originalPriceEl.classList.add('hidden');
+                    currentPriceEl.textContent = formatCurrency(price);
+                    currentPriceEl.classList.remove('text-accent');
+                    if(discountBadgeContainer) discountBadgeContainer.innerHTML = '';
+                }
+
+                if (activeDiscount && activeDiscount.targetId === itemId) {
+                    const discountedPrice = price * (1 - activeDiscount.percentage);
+                    finalPrice = discountedPrice;
+                    if(originalPriceEl && currentPriceEl && discountBadgeContainer) {
+                        originalPriceEl.classList.remove('hidden');
+                        currentPriceEl.textContent = formatCurrency(discountedPrice);
+                        currentPriceEl.classList.add('text-accent');
+                        discountBadgeContainer.innerHTML = `<span class="text-xs font-semibold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Diskon Aktif</span>`;
+                    }
+                }
+                
+                const selectBtn = item.querySelector('.select-btn'), stepper = item.querySelector('.quantity-stepper');
+                if (selectBtn && stepper) {
+                    selectBtn.classList.toggle('hidden', quantity > 0);
+                    stepper.classList.toggle('hidden', quantity === 0);
+                    stepper.querySelector('.quantity-value').textContent = quantity;
+                }
+                
+                totalTickets += quantity;
+                totalPrice += quantity * finalPrice;
+
+                if (quantity > 0) {
+                    // [DIUBAH] Sekarang kita mengirim harga asli dan harga final
+                    orderForSummary[itemId] = { 
+                        quantity: quantity, 
+                        name: name, 
+                        originalPrice: price, 
+                        finalPrice: finalPrice 
+                    };
+                }
+            });
+
+            totalTicketsEl.textContent = totalTickets;
+            totalPriceEl.textContent = formatCurrency(totalPrice);
+            populateOrderSummary(orderForSummary, totalPrice);
+            
+            const isOrderEmpty = totalTickets === 0;
+            continueBtn.classList.toggle('opacity-50', isOrderEmpty);
+            continueBtn.classList.toggle('cursor-not-allowed', isOrderEmpty);
+            openSummaryBtn.classList.toggle('cursor-pointer', !isOrderEmpty);
+            openSummaryBtn.classList.toggle('cursor-default', isOrderEmpty);
+            summaryArrowIcon.classList.toggle('hidden', isOrderEmpty);
+            
+            sessionStorage.setItem('ticketOrder', JSON.stringify(order));
+        };
+            
+            // GANTI FUNGSI populateOrderSummary LAMA DENGAN INI
+            const populateOrderSummary = (currentOrder, totalPrice) => {
+                summaryItemsList.innerHTML = '';
+                if (Object.keys(currentOrder).length === 0) {
+                    summaryItemsList.innerHTML = '<p class="text-center text-gray-500 py-4">Anda belum memilih tiket.</p>';
+                    summarySubtotal.textContent = formatCurrency(0);
+                    return;
+                }
+
+                for (const itemId in currentOrder) {
+                    const item = currentOrder[itemId];
+                    let priceHTML;
+
+                    // Cek apakah item ini mendapatkan diskon (harga final < harga asli)
+                    if (item.finalPrice < item.originalPrice) {
+                        priceHTML = `
+                            <div class="text-right">
+                                <p class="font-semibold text-accent">${formatCurrency(item.finalPrice * item.quantity)}</p>
+                                <p class="text-xs text-gray-400 line-through">${formatCurrency(item.originalPrice * item.quantity)}</p>
+                            </div>
+                        `;
+                    } else {
+                        priceHTML = `<p class="font-semibold text-gray-800">${formatCurrency(item.finalPrice * item.quantity)}</p>`;
+                    }
+                    
+                    const itemHTML = `
+                        <div class="py-3">
+                            <div class="flex justify-between items-start text-sm">
+                                <p class="text-gray-700">${item.quantity}x ${item.name}</p>
+                                ${priceHTML}
+                            </div>
+                            ${(activeDiscount && activeDiscount.targetId === itemId) ? `
+                                <div class="text-right text-xs text-green-600 font-medium mt-1">
+                                    Diskon Voucher PLN Mobile
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                    summaryItemsList.innerHTML += itemHTML;
+                }
+                summarySubtotal.textContent = formatCurrency(totalPrice);
+            };
+
+            // --- EVENT LISTENERS ---
+    
+            ticketItems.forEach(item => {
+                if (item.dataset.soldOut === 'true') return;
+                const itemId = item.dataset.id;
+                const addTicket = () => { let q = order[itemId] || 0; if (q < 10) { order[itemId] = q + 1; updateUI(); } };
+                const removeTicket = () => { let q = order[itemId] || 0; if (q > 0) { order[itemId] = q - 1; updateUI(); } };
+                item.querySelector('.select-btn')?.addEventListener('click', addTicket);
+                item.querySelector('.increase')?.addEventListener('click', addTicket);
+                item.querySelector('.decrease')?.addEventListener('click', removeTicket);
+            });
+            
+            document.querySelectorAll('.more-details-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btn.nextElementSibling?.classList.toggle('hidden');
+                    btn.querySelector('.accordion-icon')?.classList.toggle('rotate-180');
+                });
+            });
+
+            const openOrderSummaryPopup = () => {
+                if (summaryPopupContainer) {
+                    summaryPopupContainer.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                    summaryArrowIcon?.classList.add('rotate-180');
+                    requestAnimationFrame(() => summaryPopupContainer.classList.add('popup-active'));
+                }
+            };
+            const closeOrderSummaryPopup = () => {
+                if (summaryPopupContainer) {
+                    summaryPopupContainer.classList.remove('popup-active');
+                    document.body.style.overflow = '';
+                    summaryArrowIcon?.classList.remove('rotate-180');
+                    setTimeout(() => summaryPopupContainer.classList.add('hidden'), 300);
+                }
+            };
+            
+            // [FIX] Tambahkan kondisi di sini
+            openSummaryBtn?.addEventListener('click', () => {
+                const totalTickets = Object.values(order).reduce((sum, qty) => sum + qty, 0);
+                if (totalTickets > 0) {
+                    openOrderSummaryPopup();
+                }
+            });
+            closeSummaryBtn?.addEventListener('click', closeOrderSummaryPopup);
+            summaryOverlay?.addEventListener('click', closeOrderSummaryPopup);
+
+            if (showVoucherInputBtn) {
+                showVoucherInputBtn.addEventListener('click', () => {
+                    voucherInputForm.classList.remove('hidden');
+                    showVoucherInputBtn.classList.add('hidden');
+                });
+
+                applyVoucherBtn.addEventListener('click', () => {
+                    const code = voucherInput.value.trim().toLowerCase();
+                    
+                    if (code === "semuamakinmudah") {
+                        activeDiscount = { code: code, percentage: 0.80, targetId: 'tribun-atas-1' };
+                        sessionStorage.setItem('activeDiscount', JSON.stringify(activeDiscount));
+                        voucherMessage.textContent = '';
+                        voucherInputForm.classList.add('hidden');
+                        voucherSuccessMessage.classList.remove('hidden');
+                        updateUI();
+                    } else {
+                        voucherMessage.textContent = 'Kode voucher tidak valid.';
+                        activeDiscount = null;
+                        sessionStorage.removeItem('activeDiscount');
+                        updateUI();
+                    }
+                });
+            }
+            // [FIX] Event listener dipindahkan ke dalam DOMContentLoaded
+            continueBtn?.addEventListener('click', (event) => {
+                if (continueBtn.classList.contains('cursor-not-allowed')) {
+                    event.preventDefault(); // Mencegah link pindah halaman
+                }
+            });
+            updateUI(); // Inisialisasi UI
+        });
+        </script>
+</body>
+</html>
